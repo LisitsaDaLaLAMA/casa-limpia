@@ -1,0 +1,1156 @@
+<title>Casa Limpia</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --ground:#F2F4F0; --surface:#FFFFFF; --surface-2:#E7EBE4;
+  --ink:#1A1F1D; --muted:#5C6661; --faint:#8A948E;
+  --line:#DBE0D8; --line-strong:#C2CABE;
+  --accent:#0E6A62; --accent-soft:#DBEAE7;
+  --done:#2F7A4D;
+  --alert:#A4412C; --alert-soft:#F5E3DD;
+  --ochre:#8A6516; --ochre-soft:#F1E8D4;
+  --on-ink:#FFFFFF;
+  --radius:12px;
+  --shadow:0 1px 2px rgba(26,31,29,.06), 0 10px 28px -16px rgba(26,31,29,.25);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#111514; --surface:#191E1C; --surface-2:#232927;
+    --ink:#E9EDE9; --muted:#9BA5A0; --faint:#79837E;
+    --line:#2A312E; --line-strong:#3C443F;
+    --accent:#53B9AD; --accent-soft:#163430;
+    --done:#5FBE85;
+    --alert:#E08A72; --alert-soft:#38211B;
+    --ochre:#D4A94F; --ochre-soft:#2F2615;
+    --on-ink:#0C1613;
+    --shadow:0 1px 2px rgba(0,0,0,.45), 0 10px 28px -16px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#111514; --surface:#191E1C; --surface-2:#232927;
+  --ink:#E9EDE9; --muted:#9BA5A0; --faint:#79837E;
+  --line:#2A312E; --line-strong:#3C443F;
+  --accent:#53B9AD; --accent-soft:#163430;
+  --done:#5FBE85;
+  --alert:#E08A72; --alert-soft:#38211B;
+  --ochre:#D4A94F; --ochre-soft:#2F2615;
+  --on-ink:#0C1613;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 10px 28px -16px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:'Golos Text','Segoe UI',system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.5;
+}
+h1,h2,h3,h4{font-family:Bitter,Georgia,'Times New Roman',serif;font-weight:700;text-wrap:balance;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px 150px}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.grow{flex:1;min-width:190px}
+
+.topbar{position:sticky;top:0;z-index:30;background:var(--ground);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:780px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.brand{display:flex;align-items:baseline;gap:9px;margin-right:auto}
+.brand h1{font-size:19px;letter-spacing:-.01em}
+.brand .sub{font-size:12px;color:var(--faint)}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:9px;overflow:hidden;background:var(--surface)}
+.seg button{font-size:13px;font-weight:600;border:0;background:transparent;color:var(--muted);padding:7px 11px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+.tabstrip{border-bottom:1px solid var(--line);background:var(--ground);position:sticky;top:53px;z-index:29}
+.tabs{display:flex;gap:22px;max-width:780px;margin:0 auto;padding:0 16px}
+.tabs button{border:0;background:none;padding:12px 0;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+
+.lead{padding:22px 0 4px}
+.lead h2{font-size:25px;line-height:1.2}
+.lead p{margin:7px 0 0;color:var(--muted);font-size:14.5px;max-width:58ch}
+.ctrlrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:16px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.field{display:flex;flex-direction:column;gap:5px}
+input[type=date],input[type=text],textarea,select{background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:9px 11px;font-size:15px;width:100%}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:62px;line-height:1.45}
+
+.btn{font-weight:600;font-size:14px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:9px 13px;border-radius:9px;cursor:pointer;transition:border-color .15s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-primary{background:var(--accent);color:var(--on-ink);border-color:var(--accent)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-sm{font-size:12.5px;padding:7px 10px;border-radius:7px}
+
+.zone{margin-top:26px}
+.zone-head{display:flex;align-items:baseline;gap:10px;padding:0 2px 8px}
+.zone-head h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-family:'Golos Text',sans-serif;font-weight:600;color:var(--accent)}
+.zone-head .cnt{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;margin-left:auto}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+
+.task{display:flex;align-items:flex-start;gap:4px;border-bottom:1px solid var(--line)}
+.panel>.task:last-child{border-bottom:0}
+.tap{flex:1;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;text-align:left;background:none;border:0;padding:12px 6px 12px 12px;cursor:pointer}
+.tap:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:8px}
+.box{width:25px;height:25px;border-radius:7px;border:2px solid var(--line-strong);display:grid;place-items:center;margin-top:1px;flex:0 0 auto;transition:background .12s,border-color .12s}
+.box svg{width:15px;height:15px;opacity:0;stroke:var(--on-ink);fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.name{display:block;font-size:15.5px;line-height:1.38}
+.meta{display:block;font-size:12px;color:var(--faint);margin-top:3px;font-variant-numeric:tabular-nums}
+.aside{display:flex;align-items:center;gap:4px;padding:11px 10px 0 0}
+.chip{font-size:11.5px;font-weight:600;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);padding:4px 9px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft)}
+.flagbtn{width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:none;color:var(--faint);cursor:pointer;display:none;place-items:center;font-size:15px;line-height:1}
+.flagbtn:hover{color:var(--alert);border-color:var(--line-strong)}
+
+:root[data-mode="owner"] .task[data-on="1"] .box{background:var(--accent);border-color:var(--accent)}
+:root[data-mode="owner"] .task[data-on="1"] .box svg{opacity:1}
+:root[data-mode="owner"] .task[data-on="0"] .name{color:var(--muted)}
+:root[data-mode="cleaner"] .flagbtn{display:grid}
+:root[data-mode="cleaner"] .task[data-done="1"] .box{background:var(--done);border-color:var(--done)}
+:root[data-mode="cleaner"] .task[data-done="1"] .box svg{opacity:1}
+:root[data-mode="cleaner"] .task[data-done="1"] .name{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+:root[data-mode="cleaner"] .task[data-flag="1"]{background:var(--alert-soft)}
+:root[data-mode="cleaner"] .task[data-flag="1"] .flagbtn{color:var(--alert)}
+:root[data-mode="cleaner"] .task[data-on="0"]{display:none}
+:root[data-mode="cleaner"] .zone[data-empty="1"]{display:none}
+
+.guidepanel{display:none;padding:2px 16px 18px 49px;border-bottom:1px solid var(--line);background:var(--surface)}
+.guidepanel.open{display:block}
+.guidepanel.standalone{padding:14px 18px 20px;border-bottom:0}
+.gnote{background:var(--ochre-soft);color:var(--ochre);border-radius:8px;padding:8px 11px;font-size:13px;margin:0 0 13px;font-weight:500}
+.gsteps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.gsteps li{counter-increment:s;display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:14.5px;line-height:1.45}
+.gsteps li::before{content:counter(s);font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:6px;height:21px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.gnever{margin:16px 0 0;padding:12px 13px;background:var(--alert-soft);border-radius:9px}
+.gnever h4{margin:0 0 7px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--alert);font-family:'Golos Text',sans-serif;font-weight:600}
+.gnever ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.gnever li{font-size:14px;line-height:1.4}
+.diagram{margin:2px 0 15px;background:var(--surface-2);border-radius:10px;padding:12px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:300px;max-width:430px;margin:0 auto;height:auto}
+.legend{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.legend li{display:grid;grid-template-columns:21px 1fr;gap:9px;font-size:13.5px;line-height:1.4;align-items:start}
+.legend b{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);background:var(--surface);border:1px solid var(--line-strong);border-radius:50%;width:21px;height:21px;display:grid;place-items:center;font-weight:500}
+
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-top:12px;overflow:hidden}
+.gcard>summary{padding:15px 18px;cursor:pointer;font-family:Bitter,Georgia,serif;font-weight:600;font-size:17px;list-style:none;display:flex;align-items:center;gap:11px}
+.gcard>summary::-webkit-details-marker{display:none}
+.gcard>summary::after{content:'+';margin-left:auto;color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:19px}
+.gcard[open]>summary::after{content:'\2013'}
+.gcard[open]>summary{border-bottom:1px solid var(--line)}
+
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);box-shadow:var(--shadow)}
+.stickybar-in{max-width:780px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:12px}
+.tally b{display:block;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.25}
+.tally span{color:var(--faint);font-size:12.5px}
+.stickybar .btn{margin-left:auto;flex:0 0 auto}
+.bar{height:5px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:6px;width:150px}
+.bar i{display:block;height:100%;background:var(--done);border-radius:99px;transition:width .25s}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:24px}
+.sheet h3{font-size:19px;margin-bottom:5px}
+.sheet .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px;max-width:58ch}
+.sheet .row{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-end;margin-bottom:13px}
+.msgbox{min-height:210px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.55;background:var(--surface-2);border-color:var(--line)}
+.code{font-family:'JetBrains Mono',monospace;font-size:15px;letter-spacing:.04em;background:var(--accent-soft);color:var(--accent);padding:7px 11px;border-radius:8px;display:inline-block;user-select:all}
+.toast{font-size:13px;font-weight:600;color:var(--done)}
+.toast[data-err="1"]{color:var(--alert)}
+.check{display:flex;gap:9px;align-items:center;font-size:13.5px;color:var(--muted);cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--accent);flex:0 0 auto}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14.5px;background:var(--surface);border:1px dashed var(--line-strong);border-radius:var(--radius);margin-top:22px}
+.empty b{display:block;font-family:Bitter,Georgia,serif;font-size:17px;color:var(--ink);margin-bottom:6px}
+footer{max-width:780px;margin:30px auto 0;padding:18px 16px 0;color:var(--faint);font-size:12.5px;border-top:1px solid var(--line)}
+
+.printonly{display:none}
+@media print{
+  :root{--ground:#fff;--surface:#fff;--surface-2:#fff;--ink:#000;--muted:#333;--faint:#555;
+        --line:#bbb;--line-strong:#777;--accent:#000;--accent-soft:#fff;--alert:#000;--alert-soft:#fff;
+        --ochre:#333;--ochre-soft:#fff;--done:#000;--shadow:none;--on-ink:#fff}
+  body{font-size:10.5pt;background:#fff}
+  .noprint{display:none!important}
+  .printonly{display:block}
+  .wrap{max-width:none;padding:0}
+  .panel,.sheet{border-color:#999;box-shadow:none}
+  .zone{margin-top:14pt;break-inside:avoid}
+  .zone-head h3{color:#000}
+  .task{break-inside:avoid}
+  .task[data-on="0"]{display:none}
+  .zone[data-empty="1"]{display:none}
+  .box{background:#fff!important;border-color:#000!important;width:17px;height:17px}
+  .box svg{display:none}
+  .aside{display:none!important}
+  .guidepanel{display:none}
+  :root[data-pg="1"] .guidepanel.open{display:block;break-inside:avoid;padding-left:20px}
+  .diagram{background:#fff;border:1px solid #bbb}
+  .printhead{margin-bottom:14pt;border-bottom:2px solid #000;padding-bottom:9pt}
+  .printhead h2{font-size:17pt}
+  .printhead .pmeta{font-size:10pt;color:#333;margin-top:4pt}
+  .printhead .pnote{margin-top:8pt;font-size:10pt;padding:7pt 9pt;border:1px solid #999}
+  footer{display:none}
+}
+</style>
+
+<header class="topbar noprint">
+  <div class="topbar-in">
+    <div class="brand"><h1>Casa Limpia</h1><span class="sub" id="tagline"></span></div>
+    <div class="seg" id="langSeg" role="group" aria-label="Idioma / Язык">
+      <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <div class="seg" id="modeSeg" role="group" aria-label="mode">
+      <button type="button" data-mode="owner" aria-pressed="true"></button>
+      <button type="button" data-mode="cleaner" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<div class="tabstrip noprint">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="plan" aria-selected="true"></button>
+    <button type="button" role="tab" data-tab="guides" aria-selected="false"></button>
+  </div>
+</div>
+
+<main class="wrap">
+  <section id="planView">
+    <div class="printonly printhead">
+      <h2 id="pTitle"></h2>
+      <div class="pmeta" id="pMeta"></div>
+      <div class="pnote" id="pNote" hidden></div>
+    </div>
+
+    <div class="lead noprint">
+      <h2 id="leadTitle"></h2>
+      <p id="leadText"></p>
+    </div>
+
+    <div class="ctrlrow noprint" id="ownerCtrls">
+      <div class="field"><span class="lbl" id="dateLbl"></span><input type="date" id="dateIn"></div>
+      <div class="field">
+        <span class="lbl" id="presetLbl"></span>
+        <div class="btnrow">
+          <button type="button" class="btn btn-sm" data-preset="each"></button>
+          <button type="button" class="btn btn-sm" data-preset="week"></button>
+          <button type="button" class="btn btn-sm" data-preset="all"></button>
+          <button type="button" class="btn btn-sm" data-preset="none"></button>
+        </div>
+      </div>
+    </div>
+    <div class="ctrlrow noprint" id="noteWrap">
+      <div class="field grow"><span class="lbl" id="noteLbl"></span><textarea id="noteIn" rows="2"></textarea></div>
+    </div>
+
+    <div class="ctrlrow noprint" id="cleanerCtrls" hidden>
+      <div class="field grow"><span class="lbl" id="codeInLbl"></span><input type="text" id="codeIn" placeholder="CL-1210-..." autocapitalize="characters" spellcheck="false"></div>
+      <button type="button" class="btn btn-primary" id="loadBtn"></button>
+      <span class="toast" id="loadToast"></span>
+    </div>
+
+    <div class="empty noprint" id="noPlan" hidden><b id="noPlanTitle"></b><span id="noPlanText"></span></div>
+
+    <div id="zones"></div>
+
+    <section class="sheet noprint" id="shareSheet" hidden>
+      <h3 id="shareTitle"></h3>
+      <p class="hint" id="shareHint"></p>
+      <div class="row">
+        <div class="field"><span class="lbl" id="msgLangLbl"></span>
+          <select id="msgLang"><option value="es">Español</option><option value="ru">Русский</option><option value="en">English</option></select>
+        </div>
+        <div class="field grow"><span class="lbl" id="linkLbl"></span><input type="text" id="linkIn" placeholder="https://claude.ai/..." spellcheck="false"></div>
+      </div>
+      <textarea class="msgbox" id="msgOut" rows="12" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn btn-primary" id="copyMsg"></button>
+        <a class="btn" id="waLink" href="#" target="_blank" rel="noopener"></a>
+        <span class="toast" id="copyToast"></span>
+      </div>
+      <hr class="hr" style="border:0;height:1px;background:var(--line);margin:16px 0">
+      <div class="row">
+        <div class="field"><span class="lbl" id="codeLbl"></span><span class="code" id="codeOut"></span></div>
+      </div>
+      <p class="hint" id="codeHint"></p>
+      <div class="row" style="margin-bottom:0">
+        <button type="button" class="btn" id="printBtn"></button>
+        <label class="check"><input type="checkbox" id="pgCheck"><span id="pgLbl"></span></label>
+      </div>
+    </section>
+
+    <section class="sheet noprint" id="reportSheet" hidden>
+      <h3 id="reportTitle"></h3>
+      <p class="hint" id="reportHint"></p>
+      <div class="field" style="margin-bottom:13px"><span class="lbl" id="cnoteLbl"></span><textarea id="cnoteIn" rows="2"></textarea></div>
+      <textarea class="msgbox" id="repOut" rows="10" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:12px;margin-bottom:0">
+        <button type="button" class="btn btn-primary" id="copyRep"></button>
+        <a class="btn" id="waRep" href="#" target="_blank" rel="noopener"></a>
+        <span class="toast" id="repToast"></span>
+      </div>
+    </section>
+  </section>
+
+  <section id="guidesView" hidden>
+    <div class="lead"><h2 id="guidesLead"></h2><p id="guidesLeadText"></p></div>
+    <div id="guidesList"></div>
+  </section>
+</main>
+
+<div class="stickybar noprint" id="sticky">
+  <div class="stickybar-in">
+    <div class="tally"><b id="tallyMain"></b><span id="tallySub"></span><div class="bar" id="barWrap" hidden><i id="barFill" style="width:0%"></i></div></div>
+    <button type="button" class="btn btn-primary" id="mainAction"></button>
+  </div>
+</div>
+
+<footer class="noprint"><span id="footNote"></span></footer>
+
+<script>
+"use strict";
+var L = 0; /* 0 ru, 1 es, 2 en */
+var LANGS = ["ru","es","en"];
+
+function tr(a){ return a[L]; }
+
+/* ---------------- UI strings: [ru, es, en] ---------------- */
+var UI = {
+  tagline:["План уборки и инструкции","Plan de limpieza e instrucciones","Cleaning plan and guides"],
+  modeOwner:["Хозяйка","Propietaria","Owner"],
+  modeCleaner:["Клинер","Limpieza","Cleaner"],
+  tabPlan:["План","Plan","Plan"],
+  tabGuides:["Инструкции","Instrucciones","Guides"],
+
+  ownerLead:["Что сделать в следующую уборку","Qué hacer en la próxima limpieza","What to do next cleaning"],
+  ownerLeadText:["Отметьте задачи, затем соберите сообщение — его можно отправить клинеру в WhatsApp или распечатать как список.","Marca las tareas y luego genera el mensaje: se puede enviar por WhatsApp o imprimir como lista.","Tick the tasks, then build the message — send it over WhatsApp or print it as a checklist."],
+  cleanerLead:["Задачи на эту уборку","Tareas de esta limpieza","Tasks for this visit"],
+  cleanerLeadText:["Отмечайте сделанное. Флажок справа — если что-то не получилось или закончилось средство. «Как?» открывает инструкцию.","Marca lo que ya está hecho. La banderita es para avisar de un problema o de un producto que se ha acabado. «¿Cómo?» abre la instrucción.","Tick off what is done. The flag reports a problem or a product that ran out. \"How?\" opens the guide."],
+
+  dateLbl:["Дата уборки","Fecha de la limpieza","Cleaning date"],
+  presetLbl:["Набор","Conjunto","Preset"],
+  prEach:["Обычная","Básica","Basic"],
+  prWeek:["Полная","Completa","Full"],
+  prAll:["Генеральная","A fondo","Deep"],
+  prNone:["Снять все","Quitar todo","Clear"],
+  noteLbl:["Записка клинеру","Nota para la limpieza","Note for the cleaner"],
+  notePh:["Например: бумаги на столе не трогать","Por ejemplo: no tocar los papeles de la mesa","For example: don't touch the papers on the desk"],
+
+  freqEach:["каждая уборка","cada vez","every visit"],
+  freqWeek:["раз в неделю","una vez por semana","weekly"],
+  freqMonth:["раз в месяц","una vez al mes","monthly"],
+  howBtn:["Как?","¿Cómo?","How?"],
+  flagTitle:["Проблема / закончилось","Problema / se ha acabado","Problem / ran out"],
+  neverLbl:["Нельзя","Nunca","Never"],
+
+  tallySel:["{n} задач · ~{t}","{n} tareas · ~{t}","{n} tasks · ~{t}"],
+  tallySelSub:["выбрано из {all}","de {all} en total","selected of {all}"],
+  tallyDone:["{d} из {n}","{d} de {n}","{d} of {n}"],
+  tallyDoneSub:["выполнено","hechas","done"],
+  makeMsg:["Собрать сообщение","Generar mensaje","Build message"],
+  makeReport:["Собрать отчёт","Generar informe","Build report"],
+
+  shareTitle:["Сообщение клинеру","Mensaje para la limpieza","Message for the cleaner"],
+  shareHint:["Проверьте текст, при желании поправьте — и отправьте. Код плана внизу нужен, только если клинер хочет отмечать задачи в приложении.","Revisa el texto, cámbialo si quieres y envíalo. El código de abajo solo hace falta si quiere marcar las tareas en la aplicación.","Check the text, edit if you like, and send it. The code below is only needed if the cleaner wants to tick tasks in the app."],
+  msgLangLbl:["Язык сообщения","Idioma del mensaje","Message language"],
+  linkLbl:["Ссылка на приложение","Enlace a la aplicación","App link"],
+  copyBtn:["Скопировать сообщение","Copiar mensaje","Copy message"],
+  copyRepBtn:["Скопировать отчёт","Copiar informe","Copy report"],
+  copied:["Скопировано","Copiado","Copied"],
+  copyFail:["Не вышло — выделите текст и скопируйте вручную","No se pudo: selecciona el texto y cópialo a mano","Didn't work — select the text and copy it by hand"],
+  waBtn:["Открыть WhatsApp","Abrir WhatsApp","Open WhatsApp"],
+  codeLbl:["Код плана","Código del plan","Plan code"],
+  codeHint:["Клинер открывает ссылку, переключается на «Клинер» и вставляет этот код — тогда в приложении будут ровно эти задачи.","La persona de limpieza abre el enlace, cambia a «Limpieza» y pega este código: entonces verá exactamente estas tareas.","The cleaner opens the link, switches to \"Cleaner\" and pastes this code — then the app shows exactly these tasks."],
+  printBtn:["Печать / PDF","Imprimir / PDF","Print / PDF"],
+  pgLbl:["Добавить инструкции в печать","Incluir las instrucciones","Include the guides"],
+  printFail:["Печать не открылась — нажмите Ctrl+P (на Mac ⌘+P)","No se abrió la impresión: pulsa Ctrl+P (en Mac ⌘+P)","Print didn't open — press Ctrl+P (⌘+P on Mac)"],
+
+  codeInLbl:["Код плана от хозяйки","Código del plan","Plan code"],
+  loadBtn:["Загрузить","Cargar","Load"],
+  badCode:["Код не распознан","Código no válido","Code not recognised"],
+  loadedOk:["План загружен","Plan cargado","Plan loaded"],
+  noPlanTitle:["Плана пока нет","Todavía no hay plan","No plan yet"],
+  noPlanText:["Вставьте код из сообщения хозяйки — появится список задач. Инструкции доступны всегда, во второй вкладке.","Pega el código del mensaje y aparecerá la lista de tareas. Las instrucciones están siempre en la segunda pestaña.","Paste the code from the message to load the task list. The guides are always available in the second tab."],
+
+  reportTitle:["Отчёт по уборке","Informe de la limpieza","Cleaning report"],
+  reportHint:["Отправьте этот текст хозяйке в WhatsApp.","Envía este texto por WhatsApp.","Send this text over WhatsApp."],
+  cnoteLbl:["Комментарий","Comentario","Comment"],
+
+  msgIntro:["Задачи: {n}, примерно {t}","Tareas: {n}, unas {t}","Tasks: {n}, about {t}"],
+  msgNote:["Записка","Nota","Note"],
+  msgCode:["Код плана","Código del plan","Plan code"],
+  msgOpen:["Приложение с инструкциями","Aplicación con las instrucciones","App with the guides"],
+  msgGuideTip:["В приложении у задач со звёздочкой (*) есть пошаговая инструкция.","En la aplicación, las tareas con asterisco (*) tienen instrucciones paso a paso.","In the app, tasks marked with an asterisk (*) have step-by-step guides."],
+  repHead:["Отчёт","Informe","Report"],
+  repDone:["Выполнено: {d} из {n}","Hecho: {d} de {n}","Done: {d} of {n}"],
+  repProblems:["Проблемы","Problemas","Problems"],
+  repNotDone:["Не сделано","Sin hacer","Not done"],
+  repAllDone:["Всё выполнено","Todo hecho","All done"],
+
+  guidesLead:["Как что делать","Cómo se hace","How things are done"],
+  guidesLeadText:["Короткие инструкции по дому: посудомойка, полки, плесень, известковый налёт, глажка, окна. Их же видно прямо в задачах, по кнопке «Как?».","Instrucciones breves de la casa: lavavajillas, estantes, moho, cal, plancha, ventanas. También se abren desde cada tarea con «¿Cómo?».","Short house guides: dishwasher, shelves, mould, limescale, ironing, windows. Also available from each task via \"How?\"."],
+  zoneSel:["{s} из {n}","{s} de {n}","{s} of {n}"],
+  zoneDone:["{d} из {n} сделано","{d} de {n} hechas","{d} of {n} done"],
+  footNote:["Casa Limpia. Список задач и инструкции можно менять — скажите, что добавить или убрать.","Casa Limpia. La lista de tareas y las instrucciones se pueden cambiar.","Casa Limpia. The task list and the guides can be changed."],
+  printTitle:["Уборка","Limpieza","Cleaning"],
+  tbc:["уточнить","por confirmar","to confirm"]
+};
+
+/* ---------------- tasks ---------------- */
+/* NB: the order below is the plan code's bit order. Add new tasks at the END of their zone
+   only if old codes no longer matter; otherwise append at the very end of the last zone. */
+function T(id,min,freq,guide,ru,es,en){return {id:id,min:min,freq:freq,guide:guide,n:[ru,es,en]};}
+
+var ZONES = [
+ {id:"kitchen", n:["Кухня-гостиная","Cocina-salón","Kitchen-living room"], tasks:[
+  T("k1",10,"each","dishwasher","Загрузить и запустить посудомойку","Cargar y poner el lavavajillas","Load and start the dishwasher"),
+  T("k2",10,"each","shelves","Разобрать посудомойку, расставить посуду по полкам","Vaciar el lavavajillas y colocar la vajilla en los estantes","Empty the dishwasher, put everything on the shelves"),
+  T("k3",10,"each",null,"Протереть рабочие поверхности и фартук","Limpiar las encimeras y el salpicadero","Wipe the worktops and splashback"),
+  T("k4",15,"each",null,"Вымыть плиту и вытяжку: решётка, панель, кнопки","Limpiar la placa y la campana: rejilla, panel, mandos","Clean the hob and extractor: grill, panel, knobs"),
+  T("k5",10,"week",null,"Протереть фасады шкафов от жирных пятен","Limpiar las puertas de los armarios (grasa)","Wipe cupboard fronts (grease marks)"),
+  T("k6",10,"each","antical","Раковина и смеситель: антиизвестковое средство, вытереть насухо","Fregadero y grifo: antical y secar bien","Sink and tap: limescale remover, dry off"),
+  T("k7",8,"week",null,"Микроволновка внутри и снаружи","Microondas por dentro y por fuera","Microwave inside and out"),
+  T("k8",15,"month",null,"Холодильник: протереть полки, убрать просроченное","Nevera: limpiar estantes y retirar lo caducado","Fridge: wipe shelves, remove expired food"),
+  T("k9",8,"each",null,"Вынести мусор, поменять пакеты, вымыть ведро","Sacar la basura, cambiar las bolsas, lavar el cubo","Take out the rubbish, change bags, wash the bin"),
+  T("k10",15,"each","tidy","Разложить вещи по местам: стол, диван, поверхности","Recoger y ordenar: mesa, sofá, superficies","Put things back: table, sofa, surfaces"),
+  T("k11",20,"each",null,"Пол: подмести или пропылесосить, затем вымыть","Suelo: barrer o aspirar y luego fregar","Floor: sweep or vacuum, then mop"),
+  T("k12",12,"each",null,"Пыль: полки, телевизор, светильники","Polvo: estanterías, televisión, lámparas","Dust: shelves, TV, lamps")
+ ]},
+ {id:"bath", n:["Ванная","Baño","Bathroom"], tasks:[
+  T("b1",15,"each",null,"Душ: стены, поддон, слив","Ducha: paredes, plato y desagüe","Shower: walls, tray, drain"),
+  T("b2",10,"each","antical","Стеклянная ширма: антиизвестковое, сквидж, насухо","Mampara: antical, limpiacristales de goma y secar","Glass screen: limescale remover, squeegee, dry"),
+  T("b3",10,"each",null,"Унитаз внутри, снаружи и вокруг основания","Inodoro por dentro, por fuera y alrededor de la base","Toilet inside, outside and around the base"),
+  T("b4",10,"each",null,"Раковина, смеситель, зеркало","Lavabo, grifo y espejo","Basin, tap, mirror"),
+  T("b5",15,"each","mold","Проверить и обработать плесень: швы, силикон, углы","Revisar y tratar el moho: juntas, silicona, esquinas","Check and treat mould: grout, silicone, corners"),
+  T("b6",5,"each",null,"Поменять полотенца","Cambiar las toallas","Change the towels"),
+  T("b7",10,"each",null,"Пол и плинтусы","Suelo y rodapiés","Floor and skirting"),
+  T("b8",5,"each",null,"Пополнить: мыло, бумага, шампунь","Reponer: jabón, papel, champú","Restock: soap, paper, shampoo"),
+  T("b9",8,"month",null,"Вентиляционная решётка: снять пыль","Rejilla de ventilación: quitar el polvo","Extractor vent: dust it off")
+ ]},
+ {id:"bed", n:["Спальня","Dormitorio","Bedroom"], tasks:[
+  T("s1",15,"week","bed","Перестелить постель свежим бельём","Cambiar la cama con sábanas limpias","Change the bed with fresh linen"),
+  T("s2",5,"each",null,"Расправить кровать, сложить пледы","Hacer la cama y doblar las mantas","Make the bed, fold the blankets"),
+  T("s3",10,"each",null,"Пыль: подоконник, комод, светильники","Polvo: ventana, cómoda, lámparas","Dust: windowsill, dresser, lamps"),
+  T("s4",15,"each",null,"Пол: пропылесосить, в том числе под кроватью, и вымыть","Suelo: aspirar también debajo de la cama y fregar","Floor: vacuum, including under the bed, then mop"),
+  T("s5",5,"each","mold","Проветрить 15 минут, проверить углы на плесень","Ventilar 15 minutos y revisar las esquinas por si hay moho","Air the room for 15 min, check corners for mould"),
+  T("s6",10,"each","tidy","Разложить одежду: в шкаф или в стирку","Ordenar la ropa: al armario o a la lavadora","Sort clothes: wardrobe or laundry"),
+  T("s7",20,"week","ironing","Глажка того, что в корзине","Planchar lo que haya en el cesto","Iron what is in the basket")
+ ]},
+ {id:"patio", n:["Патио","Patio","Patio"], tasks:[
+  T("p1",15,"week",null,"Подмести пол патио","Barrer el suelo del patio","Sweep the patio floor"),
+  T("p2",10,"week",null,"Протереть стол и стулья от соли и пыли","Limpiar mesa y sillas (sal y polvo)","Wipe table and chairs (salt and dust)"),
+  T("p3",5,"each",null,"Полить растения","Regar las plantas","Water the plants"),
+  T("p4",8,"week",null,"Убрать листья из слива и водостока","Quitar las hojas del desagüe","Clear leaves from the drain"),
+  T("p5",20,"month",null,"Вымыть пол патио со шваброй","Fregar el suelo del patio","Mop the patio floor")
+ ]},
+ {id:"general", n:["По всей квартире","Toda la casa","Whole flat"], tasks:[
+  T("g1",15,"week",null,"Стирка: запустить машину и развесить","Lavadora: ponerla y tender la ropa","Laundry: run the machine and hang it out"),
+  T("g2",10,"week",null,"Зеркала и стеклянные поверхности","Espejos y superficies de cristal","Mirrors and glass surfaces"),
+  T("g3",30,"month","windows","Окна внутри: стёкла, рамы, желобки","Ventanas por dentro: cristales, marcos y guías","Windows inside: glass, frames, tracks"),
+  T("g4",10,"month",null,"Протереть двери, ручки и выключатели","Limpiar puertas, manillas e interruptores","Wipe doors, handles and switches"),
+  T("g5",15,"month",null,"Пропылесосить диван и мягкую мебель","Aspirar el sofá y los tapizados","Vacuum the sofa and upholstery"),
+  T("g6",20,"month",null,"Вымыть плинтусы по всей квартире","Fregar los rodapiés de toda la casa","Wash the skirting boards throughout")
+ ]}
+];
+
+var ALL = [];
+ZONES.forEach(function(z){ z.tasks.forEach(function(t){ t.zone = z.id; ALL.push(t); }); });
+var BY_ID = {}; ALL.forEach(function(t){ BY_ID[t.id] = t; });
+
+/* ---------------- guides ---------------- */
+var GUIDES = {
+ dishwasher:{
+  t:["Как загружать посудомойку","Cómo cargar el lavavajillas","How to load the dishwasher"],
+  d:"dishwasher",
+  l:[
+   ["Верхняя корзина: стаканы и чашки вверх дном, не вплотную","Cesta superior: vasos y tazas boca abajo, sin tocarse","Upper basket: glasses and cups upside down, not touching"],
+   ["Верхняя корзина: пиалы и мелкие ёмкости под наклоном","Cesta superior: bols y recipientes pequeños, inclinados","Upper basket: bowls and small containers, tilted"],
+   ["Нижняя корзина: тарелки вертикально, грязной стороной к центру","Cesta inferior: platos de pie, la cara sucia hacia el centro","Lower basket: plates upright, dirty side towards the centre"],
+   ["Нижняя корзина слева: кастрюли и сковороды вверх дном, с наклоном","Cesta inferior, a la izquierda: ollas y sartenes boca abajo e inclinadas","Lower basket, left: pots and pans upside down and tilted"],
+   ["Корзина для приборов: ножи — лезвием вниз, ложки и вилки вперемешку","Cubertero: cuchillos con la punta hacia abajo; cucharas y tenedores mezclados","Cutlery basket: knives point down, spoons and forks mixed"],
+   ["Дверца — передняя сторона машины","La puerta: parte delantera de la máquina","The door — front of the machine"]
+  ],
+  s:[
+   ["Счистить крупные остатки в мусор, но посуду перед загрузкой не мыть.","Retirar los restos grandes a la basura, pero no lavar la vajilla antes.","Scrape large leftovers into the bin, but don't pre-wash."],
+   ["Тарелки — в нижнюю корзину, вертикально, грязной стороной к центру.","Los platos van en la cesta inferior, de pie, con la cara sucia hacia el centro.","Plates go in the lower basket, upright, dirty side to the centre."],
+   ["Кастрюли и сковороды — слева внизу, вверх дном и под наклоном, чтобы вода стекала.","Ollas y sartenes abajo a la izquierda, boca abajo e inclinadas para que escurra el agua.","Pots and pans bottom left, upside down and tilted so water runs off."],
+   ["Стаканы и чашки — только в верхнюю корзину, вверх дном, не касаясь друг друга.","Vasos y tazas solo en la cesta superior, boca abajo y sin tocarse.","Glasses and cups in the upper basket only, upside down, not touching."],
+   ["Ножи — лезвием вниз. Ложки и вилки чередовать, иначе слипаются и не отмываются.","Cuchillos con la punta hacia abajo. Alternar cucharas y tenedores: si no, se pegan y no se limpian.","Knives point down. Alternate spoons and forks, otherwise they nest and stay dirty."],
+   ["Прокрутить разбрызгиватель рукой: если что-то его задевает — переставить.","Girar el brazo aspersor con la mano: si algo lo roza, recolocarlo.","Spin the spray arm by hand: if anything blocks it, rearrange."],
+   ["Таблетку — в отсек, не на дно. Проверить соль и ополаскиватель, если горит индикатор.","La pastilla en su compartimento, no en el fondo. Comprobar sal y abrillantador si el indicador está encendido.","Tablet in its compartment, not loose in the bottom. Check salt and rinse aid if the light is on."],
+   ["Программа Eco 50–60 °C, запустить.","Programa Eco 50–60 °C y poner en marcha.","Eco programme 50–60 °C, start it."]
+  ],
+  nv:[
+   ["Деревянные доски и ножи, чугун, тонкое стекло, антипригарные сковороды — только руками.","Tablas y cuchillos de madera, hierro fundido, cristal fino y sartenes antiadherentes: solo a mano.","Wooden boards and knives, cast iron, thin glass, non-stick pans — hand wash only."],
+   ["Не вкладывать посуду одну в другую — вода не проходит.","No meter una pieza dentro de otra: el agua no llega.","Don't nest items — water can't reach."],
+   ["Не перегружать: лучше два цикла, чем один плохой.","No sobrecargar: mejor dos ciclos que uno mal hecho.","Don't overload: two cycles beat one bad one."]
+  ]
+ },
+ shelves:{
+  t:["Как расставлять посуду на полках","Cómo colocar la vajilla en los estantes","How to arrange the dishes"],
+  d:"shelf",
+  note:["Этот раздел пока общий — расстановку под нашу квартиру нужно уточнить и дописать.","Esta sección es general todavía: falta concretar la colocación de esta casa.","This section is still generic — the layout for this flat needs to be confirmed."],
+  l:[
+   ["Верхняя полка: чашки и стаканы вверх дном, в один ряд","Estante superior: tazas y vasos boca abajo, en una sola fila","Top shelf: cups and glasses upside down, single row"],
+   ["Верхняя полка: редко используемое — назад и наверх","Estante superior: lo que se usa poco, al fondo y arriba","Top shelf: rarely used items at the back and top"],
+   ["Нижняя полка: тарелки по размеру, большие снизу","Estante inferior: platos por tamaño, los grandes abajo","Bottom shelf: plates by size, large ones at the bottom"],
+   ["Нижняя полка: глубокие тарелки и пиалы — отдельной стопкой","Estante inferior: platos hondos y bols, en su propia pila","Bottom shelf: bowls in their own stack"]
+  ],
+  s:[
+   ["Сначала протереть полку и дать ей высохнуть — посуду ставить только на сухое.","Primero limpiar el estante y dejarlo secar: la vajilla solo va sobre superficie seca.","Wipe the shelf first and let it dry — dishes only go on a dry surface."],
+   ["Посуду вытирать насухо. Мокрая оставляет пятна и запах.","Secar bien la vajilla: si está mojada, deja manchas y olor.","Dry the dishes properly. Wet ones leave marks and a smell."],
+   ["Тарелки по размеру: большие снизу, маленькие сверху, не больше 10–12 в стопке.","Platos por tamaño: grandes abajo, pequeños arriba, no más de 10–12 por pila.","Plates by size: large below, small above, no more than 10–12 per stack."],
+   ["Глубокие тарелки и пиалы — отдельной стопкой, не поверх плоских.","Platos hondos y bols en pila aparte, no encima de los llanos.","Bowls in a separate stack, not on top of flat plates."],
+   ["Чашки и стаканы — вверх дном, в один ряд, ручки в одну сторону.","Tazas y vasos boca abajo, en una fila, las asas hacia el mismo lado.","Cups and glasses upside down, in one row, handles facing the same way."],
+   ["Что берём каждый день — на уровне глаз. Редкое — наверх.","Lo de uso diario a la altura de los ojos; lo que se usa poco, arriba.","Everyday items at eye level; rarely used ones up top."]
+  ],
+  nv:[
+   ["Не ставить мокрую посуду и не накрывать её полотенцем в шкафу.","No guardar vajilla mojada ni taparla con un trapo dentro del armario.","Don't put away wet dishes or cover them with a towel inside the cupboard."],
+   ["Не ставить стаканы вплотную — скалываются края.","No poner los vasos pegados: se desportillan los bordes.","Don't pack glasses tight — the rims chip."]
+  ]
+ },
+ mold:{
+  t:["Плесень: как с ней бороться","El moho: cómo tratarlo","Mould: how to deal with it"],
+  s:[
+   ["Сначала открыть окно настежь на 10–15 минут, потом работать.","Primero abrir la ventana del todo 10–15 minutos y después empezar.","Open the window wide for 10–15 minutes first, then start."],
+   ["Надеть перчатки. Окно держать открытым всё время обработки.","Ponerse guantes. Mantener la ventana abierta durante todo el proceso.","Wear gloves. Keep the window open the whole time."],
+   ["На швы плитки и силикон нанести antimoho (или лейку, разведённую 1:10) и оставить на 10 минут.","Aplicar antimoho (o lejía diluida 1:10) en las juntas y la silicona y dejar actuar 10 minutos.","Apply mould remover (or bleach diluted 1:10) to grout and silicone, leave 10 minutes."],
+   ["Пройти жёсткой щёткой по швам, смыть водой и вытереть насухо.","Frotar las juntas con un cepillo duro, enjuagar y secar bien.","Scrub the grout with a stiff brush, rinse and dry completely."],
+   ["Углы за мебелью, низ стен и подоконники — протереть и обязательно высушить.","Esquinas detrás de los muebles, bajos de las paredes y alféizares: limpiar y secar siempre.","Corners behind furniture, bottoms of walls and windowsills — wipe and always dry."],
+   ["После душа собрать воду со стекла и стен сквиджем, дверь оставить приоткрытой.","Después de la ducha, retirar el agua del cristal y las paredes con el limpiacristales y dejar la puerta entreabierta.","After showering, squeegee water off the glass and walls and leave the door ajar."],
+   ["Если плесень возвращается на том же месте — сказать хозяйке: там нужен не уход, а замена силикона.","Si el moho vuelve en el mismo sitio, avisar: allí hay que cambiar la silicona, no solo limpiar.","If mould returns in the same spot, tell the owner: that silicone needs replacing, not cleaning."]
+  ],
+  nv:[
+   ["Никогда не смешивать лейку (lejía) с antical, уксусом или другой кислотой — выделяется опасный газ.","Nunca mezclar lejía con antical, vinagre u otro ácido: se desprende un gas peligroso.","Never mix bleach with limescale remover, vinegar or any acid — it releases a dangerous gas."],
+   ["Не закрашивать плесень и не оставлять мокрые тряпки в ванной.","No pintar sobre el moho ni dejar trapos mojados en el baño.","Don't paint over mould or leave wet cloths in the bathroom."]
+  ]
+ },
+ antical:{
+  t:["Известковый налёт: жёсткая вода","La cal: agua dura","Limescale: hard water"],
+  s:[
+   ["Белые пятна на стекле, смесителях и раковине — это известь от местной воды, обычным средством не берётся.","Las manchas blancas del cristal, los grifos y el fregadero son cal del agua de aquí: no se van con un limpiador normal.","White marks on glass, taps and sinks are limescale from the local water; ordinary cleaner won't shift it."],
+   ["Нанести antical (или белый уксус) на сухую поверхность и оставить на 5 минут.","Aplicar antical (o vinagre blanco) sobre la superficie seca y dejar 5 minutos.","Apply limescale remover (or white vinegar) to the dry surface and leave 5 minutes."],
+   ["Потереть неабразивной стороной губки, смыть, вытереть микрофиброй досуха.","Frotar con la parte suave de la esponja, enjuagar y secar con microfibra.","Rub with the soft side of the sponge, rinse, dry with microfibre."],
+   ["Стекло ширмы: сквидж сверху вниз, потом сухая микрофибра по краям.","Mampara: limpiacristales de goma de arriba abajo y luego microfibra seca en los bordes.","Shower screen: squeegee top to bottom, then dry microfibre along the edges."],
+   ["Насадку душа раз в месяц подержать час в уксусе — иначе забивается.","Una vez al mes, dejar el alcachofa de la ducha una hora en vinagre: si no, se obstruye.","Once a month soak the shower head in vinegar for an hour, or it clogs."]
+  ],
+  nv:[
+   ["Не использовать antical на натуральном камне и мраморе.","No usar antical sobre piedra natural ni mármol.","Don't use limescale remover on natural stone or marble."],
+   ["Не смешивать с лейкой (lejía).","No mezclar con lejía.","Don't mix with bleach."]
+  ]
+ },
+ bed:{
+  t:["Перестелить постель","Cambiar la cama","Changing the bed"],
+  s:[
+   ["Снять бельё и положить в корзину для стирки.","Quitar la ropa de cama y ponerla en el cesto.","Strip the bed and put the linen in the laundry basket."],
+   ["Свежее бельё — там, где показала хозяйка (уточнить).","Las sábanas limpias están donde las indique la propietaria (por confirmar).","Fresh linen is where the owner showed you (to confirm)."],
+   ["Натянуть простыню, углы заправить под матрас.","Poner la sábana bajera y meter las esquinas bajo el colchón.","Fit the bottom sheet, tuck the corners under the mattress."],
+   ["Наволочки и пододеяльник; шов пододеяльника — к ногам.","Fundas de almohada y del edredón; la costura del edredón hacia los pies.","Pillowcases and duvet cover; duvet seam towards the foot of the bed."],
+   ["Покрывало ровно, подушки взбить.","Estirar la colcha y ahuecar las almohadas.","Straighten the bedspread, plump the pillows."]
+  ]
+ },
+ ironing:{
+  t:["Глажка","La plancha","Ironing"],
+  s:[
+   ["Разобрать корзину: гладим рубашки, брюки, постельное; трикотаж и спортивное не гладим.","Separar el cesto: se plancha camisas, pantalones y ropa de cama; el punto y la ropa deportiva no.","Sort the basket: iron shirts, trousers, bed linen; skip knitwear and sportswear."],
+   ["Посмотреть ярлык: одна точка — низкая температура, три — лён и хлопок.","Mirar la etiqueta: un punto, temperatura baja; tres, lino y algodón.","Check the label: one dot is low heat, three is linen and cotton."],
+   ["Гладить чуть влажным или с паром. Синтетику — через тонкую ткань.","Planchar algo húmedo o con vapor. El sintético, con un paño fino encima.","Iron slightly damp or with steam. Synthetics through a thin cloth."],
+   ["Рубашка по порядку: воротник, манжеты, рукава, спинка, полочки.","Camisa en este orden: cuello, puños, mangas, espalda, delanteros.","Shirt in order: collar, cuffs, sleeves, back, fronts."],
+   ["Сразу на вешалку, застегнуть верхнюю пуговицу. Горячее не складывать.","Colgar enseguida y abrochar el primer botón. No doblar en caliente.","Hang it straight away and do up the top button. Don't fold while hot."]
+  ]
+ },
+ windows:{
+  t:["Окна и соль с океана","Ventanas y la sal del mar","Windows and sea salt"],
+  s:[
+   ["Сначала сухой щёткой или пылесосом пройти рамы и желобки — иначе получится грязная паста.","Primero cepillo seco o aspirador por los marcos y las guías: si no, se forma una pasta sucia.","Dry brush or vacuum the frames and tracks first, otherwise you get dirty paste."],
+   ["Соль с океана сначала смыть чистой тёплой водой, только потом средством.","La sal del mar se enjuaga primero con agua tibia limpia y después se aplica el producto.","Rinse sea salt off with clean warm water first, then use the cleaner."],
+   ["Раствор: вода и немного средства для посуды. Стекло мыть снизу вверх.","Solución: agua y un poco de lavavajillas. Limpiar el cristal de abajo hacia arriba.","Solution: water and a little dish soap. Wash the glass bottom to top."],
+   ["Сквидж вести сверху вниз, после каждого прохода вытирать лезвие.","Pasar el limpiacristales de arriba abajo y secar la goma después de cada pasada.","Squeegee top to bottom, wiping the blade after each pass."],
+   ["Края и углы — сухой микрофиброй.","Bordes y esquinas, con microfibra seca.","Edges and corners with dry microfibre."],
+   ["Не мыть окна на прямом солнце — остаются полосы. Лучше утром или в тени.","No limpiar con el sol de cara: quedan marcas. Mejor por la mañana o en sombra.","Don't clean windows in direct sun — it streaks. Morning or shade is better."]
+  ]
+ },
+ tidy:{
+  t:["Куда что убирать","Dónde va cada cosa","Where things go"],
+  note:["Раздел нужно дописать под квартиру: скажите, куда что складывать, и я внесу.","Falta completar esta sección para esta casa.","This section still needs the flat's own rules."],
+  s:[
+   ["Бумаги и документы со стола — в одну папку, не раскладывать по своим местам (уточнить).","Los papeles de la mesa, todos a una carpeta; no repartirlos (por confirmar).","Papers from the desk go into one folder, not sorted away (to confirm)."],
+   ["Одежда: чистое — в шкаф, ношеное — в корзину для стирки (уточнить).","Ropa: la limpia al armario, la usada al cesto (por confirmar).","Clothes: clean to the wardrobe, worn to the basket (to confirm)."],
+   ["Техника, зарядки, кабели — в один ящик, а не по комнатам (уточнить).","Aparatos, cargadores y cables, en un solo cajón (por confirmar).","Devices, chargers and cables into one drawer (to confirm)."],
+   ["Косметику и лекарства не переносить между комнатами.","No cambiar de habitación la cosmética ni los medicamentos.","Don't move cosmetics or medicines between rooms."],
+   ["Ничего не выбрасывать без спроса. Непонятные вещи — в одну коробку «разобрать».","No tirar nada sin preguntar. Lo dudoso, a una caja para revisar.","Don't throw anything away without asking. Unclear items go in one \"to sort\" box."]
+  ]
+ },
+ products:{
+  t:["Чем что мыть","Qué producto para qué","Which product for what"],
+  s:[
+   ["Кухня: обезжириватель для плиты и фасадов, спрей для поверхностей.","Cocina: desengrasante para la placa y los armarios, espray para superficies.","Kitchen: degreaser for the hob and cupboards, spray for surfaces."],
+   ["Ванная: antical для стекла и смесителей, antimoho для швов, средство для унитаза.","Baño: antical para cristal y grifos, antimoho para juntas, limpiador de inodoro.","Bathroom: limescale remover for glass and taps, mould remover for grout, toilet cleaner."],
+   ["Полы: нейтральное средство для плитки и микрофибровая швабра.","Suelos: producto neutro para baldosa y mopa de microfibra.","Floors: neutral tile cleaner and a microfibre mop."],
+   ["Стекло и зеркала: средство для стёкол плюс сквидж.","Cristales y espejos: limpiacristales y goma.","Glass and mirrors: glass cleaner plus squeegee."],
+   ["Тряпки для ванной и для кухни — разные, по цветам, не путать.","Trapos distintos para baño y cocina, por colores, no mezclar.","Separate cloths for bathroom and kitchen, by colour, never mixed."],
+   ["Если что-то заканчивается — отметить флажком в приложении или написать сразу.","Si algo se está acabando, marcarlo con la banderita en la aplicación o avisar.","If something is running out, flag it in the app or send a message."]
+  ],
+  nv:[
+   ["Не смешивать лейку (lejía) с antical или уксусом.","No mezclar lejía con antical o vinagre.","Never mix bleach with limescale remover or vinegar."],
+   ["Не использовать абразивные порошки на стекле, стали и акриле.","No usar polvos abrasivos en cristal, acero ni acrílico.","No abrasive powders on glass, steel or acrylic."]
+  ]
+ }
+};
+var GUIDE_ORDER = ["dishwasher","shelves","products","mold","antical","windows","bed","ironing","tidy"];
+
+/* ---------------- diagrams ---------------- */
+function badge(x,y,n){
+  return '<circle cx="'+x+'" cy="'+y+'" r="10.5" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.2"/>'+
+         '<text x="'+x+'" y="'+(y+3.8)+'" text-anchor="middle" font-family="monospace" font-size="11" fill="var(--ink)">'+n+'</text>';
+}
+function svgDishwasher(){
+  var s = '<svg viewBox="0 0 360 228" role="img" aria-hidden="true">';
+  /* upper basket */
+  s += '<rect x="28" y="26" width="304" height="62" rx="7" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.6"/>';
+  var i, x;
+  for(i=0;i<5;i++){ x = 46+i*22; s += '<rect x="'+x+'" y="38" width="16" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>'; }
+  for(i=0;i<3;i++){ x = 196+i*42; s += '<path d="M'+x+' 66 L'+(x+8)+' 40 L'+(x+34)+' 40 L'+(x+26)+' 66 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>'; }
+  /* lower basket */
+  s += '<rect x="28" y="120" width="304" height="74" rx="7" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.6"/>';
+  for(i=0;i<10;i++){ x = 148+i*13; s += '<rect x="'+x+'" y="132" width="5" height="50" rx="2.5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.1"/>'; }
+  s += '<rect x="44" y="136" width="40" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>';
+  s += '<rect x="90" y="142" width="34" height="38" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>';
+  s += '<path d="M124 150 L136 146" stroke="var(--accent)" stroke-width="2" fill="none"/>';
+  /* cutlery basket */
+  s += '<rect x="288" y="130" width="38" height="56" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>';
+  for(i=0;i<4;i++){ x = 295+i*8; s += '<line x1="'+x+'" y1="136" x2="'+x+'" y2="180" stroke="var(--accent)" stroke-width="1.6"/>'; }
+  /* door */
+  s += '<line x1="28" y1="208" x2="332" y2="208" stroke="var(--line-strong)" stroke-width="2" stroke-dasharray="7 5"/>';
+  s += badge(100,26,1) + badge(258,26,2) + badge(212,120,3) + badge(84,120,4) + badge(307,120,5) + badge(180,208,6);
+  return s + '</svg>';
+}
+function svgShelf(){
+  var s = '<svg viewBox="0 0 360 206" role="img" aria-hidden="true">';
+  s += '<rect x="24" y="14" width="312" height="176" rx="6" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.8"/>';
+  s += '<line x1="24" y1="104" x2="336" y2="104" stroke="var(--line-strong)" stroke-width="3"/>';
+  var i, x;
+  /* cups upside down on top shelf */
+  for(i=0;i<3;i++){
+    x = 42+i*36;
+    s += '<rect x="'+x+'" y="78" width="26" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>';
+    s += '<path d="M'+(x+26)+' 84 q9 6 0 12" fill="none" stroke="var(--accent)" stroke-width="1.6"/>';
+  }
+  /* glasses */
+  for(i=0;i<3;i++){ x = 158+i*20; s += '<rect x="'+x+'" y="68" width="15" height="34" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>'; }
+  /* rarely used, back right */
+  s += '<rect x="258" y="86" width="64" height="7" rx="3" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.2"/>';
+  s += '<rect x="264" y="76" width="52" height="7" rx="3" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.2"/>';
+  /* plate stack bottom shelf */
+  var w = [92,84,76,66,56];
+  for(i=0;i<w.length;i++){
+    s += '<rect x="'+(120-w[i]/2)+'" y="'+(174-i*9)+'" width="'+w[i]+'" height="7" rx="3.5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>';
+  }
+  /* bowls */
+  var b = [58,48,38];
+  for(i=0;i<b.length;i++){
+    s += '<path d="M'+(252-b[i]/2)+' '+(174-i*13)+' q'+(b[i]/2)+' 15 '+b[i]+' 0 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>';
+  }
+  s += badge(74,46,1) + badge(290,46,2) + badge(120,124,3) + badge(252,124,4);
+  return s + '</svg>';
+}
+var DIAGRAMS = {dishwasher:svgDishwasher, shelf:svgShelf};
+
+/* ---------------- state ---------------- */
+var KEY = "casalimpia.v2";
+var state = {
+  mode:"owner", tab:"plan", date:todayISO(), note:"", cnote:"",
+  sel:{}, done:{}, flag:{}, applink:"", pg:false, msgLang:null, lastCode:""
+};
+
+function todayISO(){
+  var d = new Date(), m = d.getMonth()+1, day = d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+}
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      lang:LANGS[L], mode:state.mode, date:state.date, note:state.note, cnote:state.cnote,
+      sel:state.sel, done:state.done, flag:state.flag, applink:state.applink, pg:state.pg
+    }));
+  }catch(e){}
+}
+function load(){
+  var raw = null;
+  try{ raw = localStorage.getItem(KEY); }catch(e){}
+  if(!raw) return false;
+  try{
+    var o = JSON.parse(raw);
+    var li = LANGS.indexOf(o.lang); if(li>=0) L = li;
+    if(o.mode) state.mode = o.mode;
+    if(o.date) state.date = o.date;
+    state.note = o.note || ""; state.cnote = o.cnote || "";
+    state.sel = o.sel || {}; state.done = o.done || {}; state.flag = o.flag || {};
+    state.applink = o.applink || ""; state.pg = !!o.pg;
+    return true;
+  }catch(e){ return false; }
+}
+function selIds(){ return ALL.filter(function(t){ return state.sel[t.id]; }); }
+function applyPreset(p){
+  state.sel = {};
+  ALL.forEach(function(t){
+    if(p==="all") state.sel[t.id]=1;
+    else if(p==="week" && (t.freq==="each"||t.freq==="week")) state.sel[t.id]=1;
+    else if(p==="each" && t.freq==="each") state.sel[t.id]=1;
+  });
+}
+
+/* ---------------- plan code ---------------- */
+function encodeCode(){
+  var bits = ALL.map(function(t){ return state.sel[t.id] ? "1" : "0"; }).join("");
+  var body;
+  try{ body = BigInt("0b"+bits).toString(36).toUpperCase(); }
+  catch(e){ body = "0"; }
+  var d = state.date.split("-");
+  return "CL-"+(d[1]||"00")+(d[2]||"00")+"-"+body;
+}
+function decodeCode(raw){
+  var m = String(raw).toUpperCase().replace(/\s/g,"").match(/^CL-(\d{4})-([0-9A-Z]+)$/);
+  if(!m) return null;
+  var n;
+  try{
+    n = 0n;
+    var chars = m[2];
+    for(var i=0;i<chars.length;i++){
+      var v = parseInt(chars[i],36);
+      if(isNaN(v)) return null;
+      n = n*36n + BigInt(v);
+    }
+  }catch(e){ return null; }
+  var b = n.toString(2);
+  while(b.length < ALL.length) b = "0"+b;
+  if(b.length > ALL.length) return null;
+  var sel = {};
+  for(var k=0;k<ALL.length;k++){ if(b[k]==="1") sel[ALL[k].id]=1; }
+  var yr = new Date().getFullYear();
+  return {sel:sel, date:yr+"-"+m[1].slice(0,2)+"-"+m[1].slice(2,4)};
+}
+
+/* ---------------- formatting ---------------- */
+function fmtMin(m){
+  var h = Math.floor(m/60), r = m%60;
+  var hu = ["ч","h","h"][L], mu = ["мин","min","min"][L];
+  if(h && r) return h+" "+hu+" "+r+" "+mu;
+  if(h) return h+" "+hu;
+  return r+" "+mu;
+}
+function fmtMinL(m, li){
+  var h = Math.floor(m/60), r = m%60;
+  var hu = ["ч","h","h"][li], mu = ["мин","min","min"][li];
+  if(h && r) return h+" "+hu+" "+r+" "+mu;
+  if(h) return h+" "+hu;
+  return r+" "+mu;
+}
+function fmtDate(iso, li){
+  var loc = ["ru-RU","es-ES","en-GB"][li===undefined?L:li];
+  try{
+    var d = new Date(iso+"T12:00:00");
+    return new Intl.DateTimeFormat(loc,{weekday:"long",day:"numeric",month:"long"}).format(d);
+  }catch(e){ return iso; }
+}
+function freqLabel(f){
+  return f==="each" ? tr(UI.freqEach) : f==="week" ? tr(UI.freqWeek) : tr(UI.freqMonth);
+}
+function fill(s,o){ return s.replace(/\{(\w+)\}/g, function(_,k){ return o[k]; }); }
+
+/* ---------------- rendering ---------------- */
+function guideBody(key, li){
+  var g = GUIDES[key], i = (li===undefined?L:li), h = "";
+  if(g.note) h += '<p class="gnote">'+g.note[i]+'</p>';
+  if(g.d && DIAGRAMS[g.d]){
+    h += '<div class="diagram">'+DIAGRAMS[g.d]()+'</div>';
+    if(g.l){
+      h += '<ul class="legend">';
+      g.l.forEach(function(item,n){ h += '<li><b>'+(n+1)+'</b><span>'+item[i]+'</span></li>'; });
+      h += '</ul>';
+    }
+  }
+  h += '<ol class="gsteps">';
+  g.s.forEach(function(st){ h += '<li><span>'+st[i]+'</span></li>'; });
+  h += '</ol>';
+  if(g.nv){
+    h += '<div class="gnever"><h4>'+UI.neverLbl[i]+'</h4><ul>';
+    g.nv.forEach(function(x){ h += '<li>'+x[i]+'</li>'; });
+    h += '</ul></div>';
+  }
+  return h;
+}
+
+var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.6l5.4 5.4L20 7"/></svg>';
+
+function renderZones(){
+  var host = document.getElementById("zones"), html = "";
+  ZONES.forEach(function(z){
+    var sel = z.tasks.filter(function(t){ return state.sel[t.id]; }).length;
+    var done = z.tasks.filter(function(t){ return state.sel[t.id] && state.done[t.id]; }).length;
+    var cnt = state.mode==="owner"
+      ? fill(tr(UI.zoneSel),{s:sel,n:z.tasks.length})
+      : fill(tr(UI.zoneDone),{d:done,n:sel});
+    html += '<section class="zone" data-zone="'+z.id+'" data-empty="'+(sel===0?"1":"0")+'">'+
+            '<div class="zone-head"><h3>'+z.n[L]+'</h3><span class="cnt">'+cnt+'</span></div>'+
+            '<div class="panel">';
+    z.tasks.forEach(function(t){
+      html += '<div class="task" data-id="'+t.id+'" data-on="'+(state.sel[t.id]?"1":"0")+
+              '" data-done="'+(state.done[t.id]?"1":"0")+'" data-flag="'+(state.flag[t.id]?"1":"0")+'">'+
+              '<button type="button" class="tap"><span class="box">'+CHECK+'</span>'+
+              '<span><span class="name">'+t.n[L]+'</span>'+
+              '<span class="meta">~'+fmtMin(t.min)+' · '+freqLabel(t.freq)+'</span></span></button>'+
+              '<div class="aside">'+
+              (t.guide ? '<button type="button" class="chip" data-guide="'+t.guide+'" aria-expanded="false">'+tr(UI.howBtn)+'</button>' : '')+
+              '<button type="button" class="flagbtn" data-flagbtn="1" title="'+tr(UI.flagTitle)+'" aria-label="'+tr(UI.flagTitle)+'">&#9873;</button>'+
+              '</div></div>';
+      if(t.guide) html += '<div class="guidepanel" data-panel="'+t.id+'"></div>';
+    });
+    html += '</div></section>';
+  });
+  host.innerHTML = html;
+}
+
+function renderGuides(){
+  var host = document.getElementById("guidesList"), html = "";
+  GUIDE_ORDER.forEach(function(k){
+    html += '<details class="gcard"><summary>'+GUIDES[k].t[L]+'</summary>'+
+            '<div class="guidepanel standalone open">'+guideBody(k)+'</div></details>';
+  });
+  host.innerHTML = html;
+}
+
+function updateTally(){
+  var main = document.getElementById("tallyMain"), sub = document.getElementById("tallySub");
+  var barWrap = document.getElementById("barWrap"), barFill = document.getElementById("barFill");
+  var act = document.getElementById("mainAction");
+  var sel = selIds(), mins = 0;
+  sel.forEach(function(t){ mins += t.min; });
+  if(state.mode==="owner"){
+    main.textContent = fill(tr(UI.tallySel),{n:sel.length,t:fmtMin(mins)});
+    sub.textContent = fill(tr(UI.tallySelSub),{all:ALL.length});
+    barWrap.hidden = true;
+    act.textContent = tr(UI.makeMsg);
+    act.disabled = sel.length===0;
+  }else{
+    var d = sel.filter(function(t){ return state.done[t.id]; }).length;
+    main.textContent = fill(tr(UI.tallyDone),{d:d,n:sel.length});
+    sub.textContent = tr(UI.tallyDoneSub);
+    barWrap.hidden = sel.length===0;
+    barFill.style.width = (sel.length ? Math.round(d/sel.length*100) : 0)+"%";
+    act.textContent = tr(UI.makeReport);
+    act.disabled = sel.length===0;
+  }
+  document.getElementById("sticky").hidden = (state.tab!=="plan");
+}
+
+function renderChrome(){
+  var d = document.documentElement;
+  d.setAttribute("lang", LANGS[L]);
+  d.setAttribute("data-mode", state.mode);
+  d.setAttribute("data-pg", state.pg ? "1" : "0");
+
+  document.getElementById("tagline").textContent = tr(UI.tagline);
+  var ms = document.querySelectorAll("#modeSeg button");
+  ms[0].textContent = tr(UI.modeOwner); ms[1].textContent = tr(UI.modeCleaner);
+  ms[0].setAttribute("aria-pressed", state.mode==="owner");
+  ms[1].setAttribute("aria-pressed", state.mode==="cleaner");
+  document.querySelectorAll("#langSeg button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.lang===LANGS[L]);
+  });
+  var tb = document.querySelectorAll(".tabs button");
+  tb[0].textContent = tr(UI.tabPlan); tb[1].textContent = tr(UI.tabGuides);
+  tb[0].setAttribute("aria-selected", state.tab==="plan");
+  tb[1].setAttribute("aria-selected", state.tab==="guides");
+  document.getElementById("planView").hidden = state.tab!=="plan";
+  document.getElementById("guidesView").hidden = state.tab!=="guides";
+
+  var owner = state.mode==="owner";
+  document.getElementById("leadTitle").textContent = owner ? tr(UI.ownerLead) : tr(UI.cleanerLead);
+  document.getElementById("leadText").textContent = owner ? tr(UI.ownerLeadText) : tr(UI.cleanerLeadText);
+  document.getElementById("ownerCtrls").hidden = !owner;
+  document.getElementById("noteWrap").hidden = !owner;
+  document.getElementById("cleanerCtrls").hidden = owner;
+  document.getElementById("noPlan").hidden = owner || selIds().length>0;
+
+  document.getElementById("dateLbl").textContent = tr(UI.dateLbl);
+  document.getElementById("presetLbl").textContent = tr(UI.presetLbl);
+  var pr = document.querySelectorAll("[data-preset]");
+  pr[0].textContent = tr(UI.prEach); pr[1].textContent = tr(UI.prWeek);
+  pr[2].textContent = tr(UI.prAll);  pr[3].textContent = tr(UI.prNone);
+  document.getElementById("noteLbl").textContent = tr(UI.noteLbl);
+  document.getElementById("noteIn").placeholder = tr(UI.notePh);
+  document.getElementById("codeInLbl").textContent = tr(UI.codeInLbl);
+  document.getElementById("loadBtn").textContent = tr(UI.loadBtn);
+  document.getElementById("noPlanTitle").textContent = tr(UI.noPlanTitle);
+  document.getElementById("noPlanText").textContent = tr(UI.noPlanText);
+
+  document.getElementById("shareTitle").textContent = tr(UI.shareTitle);
+  document.getElementById("shareHint").textContent = tr(UI.shareHint);
+  document.getElementById("msgLangLbl").textContent = tr(UI.msgLangLbl);
+  document.getElementById("linkLbl").textContent = tr(UI.linkLbl);
+  document.getElementById("copyMsg").textContent = tr(UI.copyBtn);
+  document.getElementById("waLink").textContent = tr(UI.waBtn);
+  document.getElementById("codeLbl").textContent = tr(UI.codeLbl);
+  document.getElementById("codeHint").textContent = tr(UI.codeHint);
+  document.getElementById("printBtn").textContent = tr(UI.printBtn);
+  document.getElementById("pgLbl").textContent = tr(UI.pgLbl);
+  document.getElementById("reportTitle").textContent = tr(UI.reportTitle);
+  document.getElementById("reportHint").textContent = tr(UI.reportHint);
+  document.getElementById("cnoteLbl").textContent = tr(UI.cnoteLbl);
+  document.getElementById("copyRep").textContent = tr(UI.copyRepBtn);
+  document.getElementById("waRep").textContent = tr(UI.waBtn);
+  document.getElementById("guidesLead").textContent = tr(UI.guidesLead);
+  document.getElementById("guidesLeadText").textContent = tr(UI.guidesLeadText);
+  document.getElementById("footNote").textContent = tr(UI.footNote);
+
+  document.getElementById("dateIn").value = state.date;
+  document.getElementById("noteIn").value = state.note;
+  document.getElementById("cnoteIn").value = state.cnote;
+  document.getElementById("linkIn").value = state.applink;
+  document.getElementById("pgCheck").checked = state.pg;
+
+  document.getElementById("pTitle").textContent = tr(UI.printTitle)+" — "+fmtDate(state.date);
+  var sel = selIds(), mins = 0; sel.forEach(function(t){ mins += t.min; });
+  document.getElementById("pMeta").textContent = fill(tr(UI.msgIntro),{n:sel.length,t:fmtMin(mins)});
+  var pn = document.getElementById("pNote");
+  pn.hidden = !state.note;
+  pn.textContent = tr(UI.msgNote)+": "+state.note;
+}
+
+function renderAll(){
+  renderChrome();
+  renderZones();
+  renderGuides();
+  updateTally();
+}
+
+/* ---------------- messages ---------------- */
+function buildMessage(li){
+  var lines = [], sel = selIds(), mins = 0;
+  sel.forEach(function(t){ mins += t.min; });
+  lines.push("CASA LIMPIA — "+fmtDate(state.date, li));
+  lines.push(fill(UI.msgIntro[li],{n:sel.length,t:fmtMinL(mins,li)}));
+  lines.push("");
+  ZONES.forEach(function(z){
+    var ts = z.tasks.filter(function(t){ return state.sel[t.id]; });
+    if(!ts.length) return;
+    lines.push(z.n[li].toUpperCase());
+    ts.forEach(function(t){ lines.push("— "+t.n[li]+(t.guide?" *":"")); });
+    lines.push("");
+  });
+  if(state.note){ lines.push(UI.msgNote[li]+": "+state.note); lines.push(""); }
+  if(sel.some(function(t){ return t.guide; })) { lines.push(UI.msgGuideTip[li]); lines.push(""); }
+  lines.push(UI.msgCode[li]+": "+state.lastCode);
+  if(state.applink) lines.push(UI.msgOpen[li]+": "+state.applink);
+  return lines.join("\n");
+}
+function buildReport(li){
+  var lines = [], sel = selIds();
+  var done = sel.filter(function(t){ return state.done[t.id]; });
+  var notDone = sel.filter(function(t){ return !state.done[t.id]; });
+  var flagged = sel.filter(function(t){ return state.flag[t.id]; });
+  lines.push("CASA LIMPIA — "+fmtDate(state.date, li)+" — "+UI.repHead[li]);
+  lines.push(fill(UI.repDone[li],{d:done.length,n:sel.length}));
+  if(notDone.length===0) lines.push(UI.repAllDone[li]);
+  lines.push("");
+  if(flagged.length){
+    lines.push(UI.repProblems[li].toUpperCase());
+    flagged.forEach(function(t){ lines.push("! "+t.n[li]); });
+    lines.push("");
+  }
+  if(notDone.length){
+    lines.push(UI.repNotDone[li].toUpperCase());
+    notDone.forEach(function(t){ lines.push("— "+t.n[li]); });
+    lines.push("");
+  }
+  if(state.cnote){ lines.push(UI.cnoteLbl[li]+": "+state.cnote); }
+  return lines.join("\n").trim();
+}
+function waHref(text){ return "https://wa.me/?text="+encodeURIComponent(text); }
+
+function openShare(){
+  state.lastCode = encodeCode();
+  var sheet = document.getElementById("shareSheet");
+  sheet.hidden = false;
+  document.getElementById("reportSheet").hidden = true;
+  var sel = document.getElementById("msgLang");
+  if(state.msgLang === null){ state.msgLang = "es"; }
+  sel.value = state.msgLang;
+  refreshShare();
+  sheet.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function refreshShare(){
+  var li = LANGS.indexOf(document.getElementById("msgLang").value);
+  if(li < 0) li = 0;
+  state.msgLang = LANGS[li];
+  state.lastCode = encodeCode();
+  var msg = buildMessage(li);
+  document.getElementById("msgOut").value = msg;
+  document.getElementById("codeOut").textContent = state.lastCode;
+  document.getElementById("waLink").href = waHref(msg);
+}
+function openReport(){
+  var sheet = document.getElementById("reportSheet");
+  sheet.hidden = false;
+  document.getElementById("shareSheet").hidden = true;
+  refreshReport();
+  sheet.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function refreshReport(){
+  var rep = buildReport(L);
+  document.getElementById("repOut").value = rep;
+  document.getElementById("waRep").href = waHref(rep);
+}
+function copyFrom(areaId, toastId){
+  var area = document.getElementById(areaId), toast = document.getElementById(toastId);
+  function ok(){ toast.dataset.err="0"; toast.textContent = tr(UI.copied); }
+  function bad(){ toast.dataset.err="1"; toast.textContent = tr(UI.copyFail); area.focus(); area.select(); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(area.value).then(ok, function(){
+      try{ area.focus(); area.select(); document.execCommand("copy") ? ok() : bad(); }catch(e){ bad(); }
+    });
+  }else{
+    try{ area.focus(); area.select(); document.execCommand("copy") ? ok() : bad(); }catch(e){ bad(); }
+  }
+  setTimeout(function(){ toast.textContent = ""; }, 4000);
+}
+
+/* ---------------- events ---------------- */
+document.getElementById("langSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-lang]"); if(!b) return;
+  L = LANGS.indexOf(b.dataset.lang);
+  save(); renderAll();
+  if(!document.getElementById("shareSheet").hidden) refreshShare();
+  if(!document.getElementById("reportSheet").hidden) refreshReport();
+});
+document.getElementById("modeSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-mode]"); if(!b) return;
+  state.mode = b.dataset.mode;
+  document.getElementById("shareSheet").hidden = true;
+  document.getElementById("reportSheet").hidden = true;
+  save(); renderAll();
+});
+document.querySelector(".tabs").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-tab]"); if(!b) return;
+  state.tab = b.dataset.tab;
+  renderChrome(); updateTally();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+document.getElementById("ownerCtrls").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-preset]"); if(!b) return;
+  applyPreset(b.dataset.preset);
+  state.done = {}; state.flag = {};
+  save(); renderZones(); updateTally(); renderChrome();
+});
+document.getElementById("dateIn").addEventListener("change", function(e){
+  state.date = e.target.value || todayISO();
+  save(); renderChrome();
+});
+document.getElementById("noteIn").addEventListener("input", function(e){
+  state.note = e.target.value; save();
+  if(!document.getElementById("shareSheet").hidden) refreshShare();
+});
+document.getElementById("cnoteIn").addEventListener("input", function(e){
+  state.cnote = e.target.value; save(); refreshReport();
+});
+document.getElementById("linkIn").addEventListener("input", function(e){
+  state.applink = e.target.value.trim(); save(); refreshShare();
+});
+document.getElementById("msgLang").addEventListener("change", refreshShare);
+document.getElementById("copyMsg").addEventListener("click", function(){ copyFrom("msgOut","copyToast"); });
+document.getElementById("copyRep").addEventListener("click", function(){ copyFrom("repOut","repToast"); });
+document.getElementById("pgCheck").addEventListener("change", function(e){
+  state.pg = e.target.checked;
+  document.documentElement.setAttribute("data-pg", state.pg ? "1" : "0");
+  save();
+});
+document.getElementById("printBtn").addEventListener("click", function(){
+  var toast = document.getElementById("copyToast");
+  try{ window.print(); }
+  catch(e){ toast.dataset.err="1"; toast.textContent = tr(UI.printFail);
+            setTimeout(function(){ toast.textContent=""; },6000); }
+});
+document.getElementById("loadBtn").addEventListener("click", function(){
+  var toast = document.getElementById("loadToast");
+  var got = decodeCode(document.getElementById("codeIn").value);
+  if(!got){ toast.dataset.err="1"; toast.textContent = tr(UI.badCode); return; }
+  state.sel = got.sel; state.date = got.date; state.done = {}; state.flag = {};
+  toast.dataset.err="0"; toast.textContent = tr(UI.loadedOk);
+  save(); renderAll();
+  setTimeout(function(){ toast.textContent=""; }, 4000);
+});
+document.getElementById("mainAction").addEventListener("click", function(){
+  if(state.mode==="owner") openShare(); else openReport();
+});
+document.getElementById("zones").addEventListener("click", function(e){
+  var row, id;
+  var g = e.target.closest("button[data-guide]");
+  if(g){
+    row = g.closest(".task"); id = row.dataset.id;
+    var panel = row.parentNode.querySelector('[data-panel="'+id+'"]');
+    var open = panel.classList.contains("open");
+    if(!open && !panel.innerHTML) panel.innerHTML = guideBody(g.dataset.guide);
+    panel.classList.toggle("open", !open);
+    g.setAttribute("aria-expanded", String(!open));
+    return;
+  }
+  var f = e.target.closest("button[data-flagbtn]");
+  if(f){
+    row = f.closest(".task"); id = row.dataset.id;
+    if(state.flag[id]) delete state.flag[id]; else state.flag[id] = 1;
+    row.dataset.flag = state.flag[id] ? "1" : "0";
+    save();
+    if(!document.getElementById("reportSheet").hidden) refreshReport();
+    return;
+  }
+  var tap = e.target.closest(".tap");
+  if(!tap) return;
+  row = tap.closest(".task"); id = row.dataset.id;
+  if(state.mode==="owner"){
+    if(state.sel[id]) delete state.sel[id]; else state.sel[id] = 1;
+    row.dataset.on = state.sel[id] ? "1" : "0";
+  }else{
+    if(state.done[id]) delete state.done[id]; else state.done[id] = 1;
+    row.dataset.done = state.done[id] ? "1" : "0";
+  }
+  save();
+  updateZoneCount(row.closest(".zone"));
+  updateTally();
+  document.getElementById("noPlan").hidden = state.mode==="owner" || selIds().length>0;
+  if(!document.getElementById("shareSheet").hidden) refreshShare();
+  if(!document.getElementById("reportSheet").hidden) refreshReport();
+});
+function updateZoneCount(secEl){
+  if(!secEl) return;
+  var z = ZONES.filter(function(x){ return x.id===secEl.dataset.zone; })[0];
+  if(!z) return;
+  var sel = z.tasks.filter(function(t){ return state.sel[t.id]; }).length;
+  var done = z.tasks.filter(function(t){ return state.sel[t.id] && state.done[t.id]; }).length;
+  secEl.dataset.empty = sel===0 ? "1" : "0";
+  secEl.querySelector(".cnt").textContent = state.mode==="owner"
+    ? fill(tr(UI.zoneSel),{s:sel,n:z.tasks.length})
+    : fill(tr(UI.zoneDone),{d:done,n:sel});
+}
+
+/* ---------------- start ---------------- */
+(function init(){
+  var had = load();
+  if(!had) applyPreset("each");
+  /* a plan code may also arrive in the address, when the host passes it through */
+  try{
+    var q = (location.hash || location.search || "").match(/(CL-\d{4}-[0-9A-Za-z]+)/);
+    if(q){
+      var got = decodeCode(q[1]);
+      if(got){ state.sel = got.sel; state.date = got.date; state.mode = "cleaner"; }
+    }
+  }catch(e){}
+  state.lastCode = encodeCode();
+  renderAll();
+})();
+</script>
