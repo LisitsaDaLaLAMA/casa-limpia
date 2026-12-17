@@ -43,6 +43,7 @@
 }
 
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--ground); color:var(--ink);
@@ -121,6 +122,8 @@ textarea{resize:vertical;min-height:62px;line-height:1.45}
 :root[data-mode="cleaner"] .task[data-flag="1"] .flagbtn{color:var(--alert)}
 :root[data-mode="cleaner"] .task[data-on="0"]{display:none}
 :root[data-mode="cleaner"] .zone[data-empty="1"]{display:none}
+:root[data-mode="cleaner"] .topbar{background:var(--accent-soft);border-bottom-color:var(--accent)}
+.datechip{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:6px 13px}
 
 .guidepanel{display:none;padding:2px 16px 18px 49px;border-bottom:1px solid var(--line);background:var(--surface)}
 .guidepanel.open{display:block}
@@ -230,6 +233,7 @@ footer{max-width:780px;margin:30px auto 0;padding:18px 16px 0;color:var(--faint)
     <div class="lead noprint">
       <h2 id="leadTitle"></h2>
       <p id="leadText"></p>
+      <div class="datechip" id="dateChip" hidden></div>
     </div>
 
     <div class="ctrlrow noprint" id="ownerCtrls">
@@ -365,7 +369,7 @@ var UI = {
   copyFail:["Не вышло — выделите текст и скопируйте вручную","No se pudo: selecciona el texto y cópialo a mano","Didn't work — select the text and copy it by hand"],
   waBtn:["Открыть WhatsApp","Abrir WhatsApp","Open WhatsApp"],
   codeLbl:["Код плана","Código del plan","Plan code"],
-  codeHint:["Клинер открывает ссылку, переключается на «Клинер» и вставляет этот код — тогда в приложении будут ровно эти задачи.","La persona de limpieza abre el enlace, cambia a «Limpieza» y pega este código: entonces verá exactamente estas tareas.","The cleaner opens the link, switches to \"Cleaner\" and pastes this code — then the app shows exactly these tasks."],
+  codeHint:["Ссылка в сообщении уже содержит этот план: клинер просто открывает её и сразу видит нужные задачи. Код нужен только как запасной путь, если ссылка почему-то не откроется.","El enlace del mensaje ya lleva este plan dentro: basta con abrirlo. El código solo sirve como alternativa si el enlace no funciona.","The link in the message already carries this plan: the cleaner just opens it. The code is only a fallback if the link won't open."],
   printBtn:["Печать / PDF","Imprimir / PDF","Print / PDF"],
   pgLbl:["Добавить инструкции в печать","Incluir las instrucciones","Include the guides"],
   printFail:["Печать не открылась — нажмите Ctrl+P (на Mac ⌘+P)","No se abrió la impresión: pulsa Ctrl+P (en Mac ⌘+P)","Print didn't open — press Ctrl+P (⌘+P on Mac)"],
@@ -384,7 +388,7 @@ var UI = {
   msgIntro:["Задачи: {n}, примерно {t}","Tareas: {n}, unas {t}","Tasks: {n}, about {t}"],
   msgNote:["Записка","Nota","Note"],
   msgCode:["Код плана","Código del plan","Plan code"],
-  msgOpen:["Приложение с инструкциями","Aplicación con las instrucciones","App with the guides"],
+  msgOpen:["Открыть список и инструкции","Abrir la lista y las instrucciones","Open the list and the guides"],
   msgGuideTip:["В приложении у задач со звёздочкой (*) есть пошаговая инструкция.","En la aplicación, las tareas con asterisco (*) tienen instrucciones paso a paso.","In the app, tasks marked with an asterisk (*) have step-by-step guides."],
   repHead:["Отчёт","Informe","Report"],
   repDone:["Выполнено: {d} из {n}","Hecho: {d} de {n}","Done: {d} of {n}"],
@@ -663,9 +667,11 @@ var DIAGRAMS = {dishwasher:svgDishwasher, shelf:svgShelf};
 
 /* ---------------- state ---------------- */
 var KEY = "casalimpia.v2";
+var HOME = "https://lisitsadalalama.github.io/casa-limpia/";
 var state = {
   mode:"owner", tab:"plan", date:todayISO(), note:"", cnote:"",
-  sel:{}, done:{}, flag:{}, applink:"", pg:false, msgLang:null, lastCode:""
+  sel:{}, done:{}, flag:{}, applink:HOME, pg:false, msgLang:null, lastCode:"",
+  locked:false, langChosen:false
 };
 
 function todayISO(){
@@ -676,7 +682,8 @@ function save(){
   try{
     localStorage.setItem(KEY, JSON.stringify({
       lang:LANGS[L], mode:state.mode, date:state.date, note:state.note, cnote:state.cnote,
-      sel:state.sel, done:state.done, flag:state.flag, applink:state.applink, pg:state.pg
+      sel:state.sel, done:state.done, flag:state.flag, applink:state.applink, pg:state.pg,
+      locked:state.locked, langChosen:state.langChosen
     }));
   }catch(e){}
 }
@@ -691,7 +698,8 @@ function load(){
     if(o.date) state.date = o.date;
     state.note = o.note || ""; state.cnote = o.cnote || "";
     state.sel = o.sel || {}; state.done = o.done || {}; state.flag = o.flag || {};
-    state.applink = o.applink || ""; state.pg = !!o.pg;
+    if(o.applink) state.applink = o.applink;
+    state.pg = !!o.pg; state.locked = !!o.locked; state.langChosen = !!o.langChosen;
     return true;
   }catch(e){ return false; }
 }
@@ -875,8 +883,12 @@ function renderChrome(){
   document.getElementById("leadText").textContent = owner ? tr(UI.ownerLeadText) : tr(UI.cleanerLeadText);
   document.getElementById("ownerCtrls").hidden = !owner;
   document.getElementById("noteWrap").hidden = !owner;
-  document.getElementById("cleanerCtrls").hidden = owner;
+  document.getElementById("cleanerCtrls").hidden = owner || state.locked;
   document.getElementById("noPlan").hidden = owner || selIds().length>0;
+  document.getElementById("modeSeg").hidden = state.locked;
+  var dc = document.getElementById("dateChip");
+  dc.hidden = owner;
+  dc.textContent = fmtDate(state.date);
 
   document.getElementById("dateLbl").textContent = tr(UI.dateLbl);
   document.getElementById("presetLbl").textContent = tr(UI.presetLbl);
@@ -946,8 +958,13 @@ function buildMessage(li){
   });
   if(state.note){ lines.push(UI.msgNote[li]+": "+state.note); lines.push(""); }
   if(sel.some(function(t){ return t.guide; })) { lines.push(UI.msgGuideTip[li]); lines.push(""); }
-  lines.push(UI.msgCode[li]+": "+state.lastCode);
-  if(state.applink) lines.push(UI.msgOpen[li]+": "+state.applink);
+  if(state.applink){
+    var base = state.applink.split("?")[0].split("#")[0];
+    lines.push(UI.msgOpen[li]+":");
+    lines.push(base+"?p="+state.lastCode);
+  }else{
+    lines.push(UI.msgCode[li]+": "+state.lastCode);
+  }
   return lines.join("\n");
 }
 function buildReport(li){
@@ -980,7 +997,7 @@ function openShare(){
   sheet.hidden = false;
   document.getElementById("reportSheet").hidden = true;
   var sel = document.getElementById("msgLang");
-  if(state.msgLang === null){ state.msgLang = "es"; }
+  if(state.msgLang === null){ state.msgLang = "en"; }
   sel.value = state.msgLang;
   refreshShare();
   sheet.scrollIntoView({behavior:"smooth", block:"start"});
@@ -1025,6 +1042,7 @@ function copyFrom(areaId, toastId){
 document.getElementById("langSeg").addEventListener("click", function(e){
   var b = e.target.closest("button[data-lang]"); if(!b) return;
   L = LANGS.indexOf(b.dataset.lang);
+  state.langChosen = true;
   save(); renderAll();
   if(!document.getElementById("shareSheet").hidden) refreshShare();
   if(!document.getElementById("reportSheet").hidden) refreshReport();
@@ -1142,15 +1160,29 @@ function updateZoneCount(secEl){
 (function init(){
   var had = load();
   if(!had) applyPreset("each");
-  /* a plan code may also arrive in the address, when the host passes it through */
+  /* A plan arrives in the address: ...?p=CL-1216-XYZ
+     That locks the page to the cleaner's view and opens it in English.
+     ...?owner=1 unlocks it again, for testing the link yourself. */
   try{
-    var q = (location.hash || location.search || "").match(/(CL-\d{4}-[0-9A-Za-z]+)/);
+    var addr = (location.search || "") + (location.hash || "");
+    var q = addr.match(/(CL-\d{4}-[0-9A-Za-z]+)/);
     if(q){
       var got = decodeCode(q[1]);
-      if(got){ state.sel = got.sel; state.date = got.date; state.mode = "cleaner"; }
+      if(got){
+        var before = encodeCode();
+        state.sel = got.sel;
+        state.date = got.date;
+        state.mode = "cleaner";
+        state.locked = true;
+        /* a different plan than the one on this device: start its ticks clean */
+        if(q[1].toUpperCase() !== before){ state.done = {}; state.flag = {}; state.cnote = ""; }
+        if(!state.langChosen) L = 2;
+      }
     }
+    if(/[?&#]owner=1/.test(addr)){ state.locked = false; }
   }catch(e){}
   state.lastCode = encodeCode();
   renderAll();
+  save();
 })();
 </script>
