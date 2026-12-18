@@ -136,6 +136,13 @@ textarea{resize:vertical;min-height:62px;line-height:1.45}
 .gnever h4{margin:0 0 7px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--alert);font-family:'Golos Text',sans-serif;font-weight:600}
 .gnever ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
 .gnever li{font-size:14px;line-height:1.4}
+.photo{margin:0 0 14px;padding:0}
+.photo img{display:block;width:100%;max-width:430px;height:auto;border-radius:10px;border:1px solid var(--line)}
+.photo figcaption{font-size:13px;line-height:1.4;color:var(--muted);margin-top:7px;max-width:52ch}
+.ghands{margin:4px 0 16px;padding:12px 13px;background:var(--ochre-soft);border-radius:9px}
+.ghands h4{margin:0 0 7px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ochre);font-family:'Golos Text',sans-serif;font-weight:600}
+.ghands ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.ghands li{font-size:14px;line-height:1.4}
 .diagram{margin:2px 0 15px;background:var(--surface-2);border-radius:10px;padding:12px;overflow-x:auto}
 .diagram svg{display:block;width:100%;min-width:300px;max-width:430px;margin:0 auto;height:auto}
 .legend{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -192,6 +199,8 @@ footer{max-width:780px;margin:30px auto 0;padding:18px 16px 0;color:var(--faint)
   .guidepanel{display:none}
   :root[data-pg="1"] .guidepanel.open{display:block;break-inside:avoid;padding-left:20px}
   .diagram{background:#fff;border:1px solid #bbb}
+  .photo{break-inside:avoid}
+  .photo img{max-width:95mm;border:1px solid #999}
   .printhead{margin-bottom:14pt;border-bottom:2px solid #000;padding-bottom:9pt}
   .printhead h2{font-size:17pt}
   .printhead .pmeta{font-size:10pt;color:#333;margin-top:4pt}
@@ -351,6 +360,7 @@ var UI = {
   howBtn:["Как?","¿Cómo?","How?"],
   flagTitle:["Проблема / закончилось","Problema / se ha acabado","Problem / ran out"],
   neverLbl:["Нельзя","Nunca","Never"],
+  handsLbl:["Руками или в машину","A mano o a la máquina","By hand or in the machine"],
 
   tallySel:["{n} задач · ~{t}","{n} tareas · ~{t}","{n} tasks · ~{t}"],
   tallySelSub:["выбрано из {all}","de {all} en total","selected of {all}"],
@@ -470,29 +480,90 @@ var BY_ID = {}; ALL.forEach(function(t){ BY_ID[t.id] = t; });
 var GUIDES = {
  dishwasher:{
   t:["Как загружать посудомойку","Cómo cargar el lavavajillas","How to load the dishwasher"],
-  d:"dishwasher",
-  l:[
-   ["Верхняя корзина: стаканы и чашки вверх дном, не вплотную","Cesta superior: vasos y tazas boca abajo, sin tocarse","Upper basket: glasses and cups upside down, not touching"],
-   ["Верхняя корзина: пиалы и мелкие ёмкости под наклоном","Cesta superior: bols y recipientes pequeños, inclinados","Upper basket: bowls and small containers, tilted"],
-   ["Нижняя корзина: тарелки вертикально, грязной стороной к центру","Cesta inferior: platos de pie, la cara sucia hacia el centro","Lower basket: plates upright, dirty side towards the centre"],
-   ["Нижняя корзина слева: кастрюли и сковороды вверх дном, с наклоном","Cesta inferior, a la izquierda: ollas y sartenes boca abajo e inclinadas","Lower basket, left: pots and pans upside down and tilted"],
-   ["Корзина для приборов: ножи — лезвием вниз, ложки и вилки вперемешку","Cubertero: cuchillos con la punta hacia abajo; cucharas y tenedores mezclados","Cutlery basket: knives point down, spoons and forks mixed"],
-   ["Дверца — передняя сторона машины","La puerta: parte delantera de la máquina","The door — front of the machine"]
+  ph:[
+   {src:"img/load-bottom.jpg", c:[
+    "Правильно загруженный нижний ярус: тарелки по бокам грязной стороной внутрь, коробка с приборами в центре между ними, место перед дозатором свободно.",
+    "Cesta inferior bien cargada: los platos a los lados con la cara sucia hacia dentro, el cubertero en el centro entre ellos y el espacio delante del dosificador libre.",
+    "The lower basket loaded right: plates at the sides, dirty face inwards, the cutlery box centred between them, the space in front of the dispenser left clear."]},
+   {src:"img/load-top.jpg", c:[
+    "Вид сверху: кастрюля вверх дном в центре, миска вверх дном, доска у правого края, приборы в коробке вперемешку.",
+    "Vista desde arriba: la olla boca abajo en el centro, el bol boca abajo, la tabla en el borde derecho y los cubiertos mezclados en el cubertero.",
+    "From above: the pot upside down in the centre, the bowl upside down, the board at the right edge, cutlery mixed in the box."]},
+   {src:"img/dispenser-clear.jpg", c:[
+    "Тёмный прямоугольник внизу дверцы — дозатор таблетки. Перед ним и над ним должно быть пусто: тарелки стоят слева и справа от него.",
+    "El rectángulo oscuro de la puerta es el dosificador de la pastilla. Delante y encima no debe haber nada: los platos van a su izquierda y a su derecha.",
+    "The dark rectangle on the door is the tablet dispenser. Nothing in front of it or above it: plates go to its left and right."]},
+   {src:"img/tablet-stuck.jpg", c:[
+    "Вот что бывает, если дозатору помешали открыться: таблетка осталась в отсеке, и весь цикл прошёл впустую.",
+    "Esto pasa cuando algo impide que el dosificador se abra: la pastilla se queda dentro y todo el ciclo se pierde.",
+    "This is what happens when something blocks the dispenser: the tablet stays in its compartment and the whole cycle is wasted."]},
+   {src:"img/bad-result.jpg", c:[
+    "Так выглядит тарелка, до которой струя не достала или на которой присохло. Её придётся мыть заново.",
+    "Así queda un plato al que no llegó el agua o que tenía restos resecos. Hay que lavarlo otra vez.",
+    "A plate the water never reached, or one with dried-on food. It has to be washed again."]}
+  ],
+  hands:[
+   ["Силиконовые лопатки и всё, что касается губ и языка, — только руками: в машине они впитывают запах химии.",
+    "Las espátulas de silicona y todo lo que toca los labios o la lengua, solo a mano: en la máquina cogen olor a detergente.",
+    "Silicone spatulas and anything that touches lips or tongue — by hand only: in the machine they take on the smell of detergent."],
+   ["Пластиковые контейнеры и крышки от шейкеров — руками.",
+    "Los táperes de plástico y las tapas de los shakers, a mano.",
+    "Plastic containers and shaker lids — by hand."],
+   ["Пластиковая доска после сырого мяса — обязательно в машину: руками её как следует не отмыть.",
+    "La tabla de plástico después de cortar carne cruda va obligatoriamente a la máquina: a mano no queda bien limpia.",
+    "The plastic board after raw meat must go in the machine: hand washing doesn't get it properly clean."],
+   ["Та же доска, если на ней были только фрукты или овощи, — руками.",
+    "Esa misma tabla, si solo ha tenido fruta o verdura, a mano.",
+    "The same board, if it only had fruit or vegetables — by hand."],
+   ["Дерево, чугун, тонкое стекло и антипригарные сковороды — руками.",
+    "Madera, hierro fundido, cristal fino y sartenes antiadherentes, a mano.",
+    "Wood, cast iron, thin glass and non-stick pans — by hand."]
   ],
   s:[
-   ["Счистить крупные остатки в мусор, но посуду перед загрузкой не мыть.","Retirar los restos grandes a la basura, pero no lavar la vajilla antes.","Scrape large leftovers into the bin, but don't pre-wash."],
-   ["Тарелки — в нижнюю корзину, вертикально, грязной стороной к центру.","Los platos van en la cesta inferior, de pie, con la cara sucia hacia el centro.","Plates go in the lower basket, upright, dirty side to the centre."],
-   ["Кастрюли и сковороды — слева внизу, вверх дном и под наклоном, чтобы вода стекала.","Ollas y sartenes abajo a la izquierda, boca abajo e inclinadas para que escurra el agua.","Pots and pans bottom left, upside down and tilted so water runs off."],
-   ["Стаканы и чашки — только в верхнюю корзину, вверх дном, не касаясь друг друга.","Vasos y tazas solo en la cesta superior, boca abajo y sin tocarse.","Glasses and cups in the upper basket only, upside down, not touching."],
-   ["Ножи — лезвием вниз. Ложки и вилки чередовать, иначе слипаются и не отмываются.","Cuchillos con la punta hacia abajo. Alternar cucharas y tenedores: si no, se pegan y no se limpian.","Knives point down. Alternate spoons and forks, otherwise they nest and stay dirty."],
-   ["Прокрутить разбрызгиватель рукой: если что-то его задевает — переставить.","Girar el brazo aspersor con la mano: si algo lo roza, recolocarlo.","Spin the spray arm by hand: if anything blocks it, rearrange."],
-   ["Таблетку — в отсек, не на дно. Проверить соль и ополаскиватель, если горит индикатор.","La pastilla en su compartimento, no en el fondo. Comprobar sal y abrillantador si el indicador está encendido.","Tablet in its compartment, not loose in the bottom. Check salt and rinse aid if the light is on."],
-   ["Программа Eco 50–60 °C, запустить.","Programa Eco 50–60 °C y poner en marcha.","Eco programme 50–60 °C, start it."]
+   ["Счистить крупные остатки в мусор. Заранее мыть посуду не надо.",
+    "Retirar los restos grandes a la basura. No hace falta lavar antes.",
+    "Scrape large leftovers into the bin. No need to pre-wash."],
+   ["Присохшее намертво машина не возьмёт: такое замочить или помыть руками.",
+    "Lo que está reseco y pegado la máquina no lo quita: ponerlo a remojo o lavarlo a mano.",
+    "Hard dried-on food won't come off in the machine: soak it or wash it by hand."],
+   ["Дозатор таблетки в середине дверцы должен открываться свободно. Перед ним и над ним — ничего высокого. Если ему помешать, таблетка не выпадет и весь цикл пройдёт впустую.",
+    "El dosificador, en el centro de la puerta, tiene que poder abrirse sin tropezar. Delante y encima, nada alto. Si algo lo bloquea, la pastilla no cae y el ciclo entero se pierde.",
+    "The dispenser in the middle of the door must be able to swing open. Nothing tall in front of or above it. Block it and the tablet never drops, wasting the whole cycle."],
+   ["Большие и высокие тарелки — только по краям и углам. В центре они упираются в крутящийся разбрызгиватель, он перестаёт вращаться, и не отмывается ничего.",
+    "Los platos grandes y altos, solo en los bordes y las esquinas. En el centro chocan con el aspersor giratorio, este deja de girar y no se limpia nada.",
+    "Big, tall plates only at the edges and corners. In the centre they catch the spinning spray arm, it stops turning, and nothing gets washed."],
+   ["Рабочая схема: две небольшие плоские тарелки по бокам, а между ними, на шов корзины, — коробка для приборов. Центр занят, дозатор свободен.",
+    "El esquema que funciona: dos platos llanos pequeños a los lados y, entre ellos, sobre la junta de la cesta, el cubertero. El centro queda aprovechado y el dosificador libre.",
+    "The arrangement that works: two small flat plates at the sides and, between them on the basket seam, the cutlery box. The centre is used and the dispenser stays clear."],
+   ["Центр моется сильнее краёв. Самое грязное ставить в центр, а кружки из-под воды и чая и почти чистые тарелки — по краям.",
+    "El centro se lava con más fuerza que los lados. Lo más sucio va al centro; las tazas de agua o té y los platos casi limpios, a los lados.",
+    "The centre washes harder than the sides. The dirtiest items go in the centre; cups that held water or tea and nearly clean plates go to the sides."],
+   ["Кастрюли и всё глубокое — вниз, вверх дном: внизу больше места и сильнее струя.",
+    "Las ollas y todo lo hondo, abajo y boca abajo: hay más sitio y el chorro es más fuerte.",
+    "Pots and anything deep go in the lower basket, upside down: more room and a stronger jet."],
+   ["Приборы в коробку вперемешку: ложки, вилки и ножи чередовать, иначе слипаются и не отмываются. Длинные ножи положить плашмя.",
+    "Los cubiertos, mezclados en el cubertero: alternar cucharas, tenedores y cuchillos, si no se pegan entre sí y no se limpian. Los cuchillos largos, tumbados.",
+    "Mix the cutlery in the box: alternate spoons, forks and knives, otherwise they nest and stay dirty. Lay long knives flat."],
+   ["Экономия места: почти чистую глубокую тарелку можно опереть краем на кружку. Снизу струя бьёт в половину тарелки, вторая половина накрывает кружку — отмоется и то и другое.",
+    "Para ganar sitio: un plato hondo casi limpio puede apoyarse de canto sobre una taza. El chorro da en la mitad del plato y la otra mitad cubre la taza: se limpian los dos.",
+    "To save room: a nearly clean deep plate can lean on a cup. The jet hits half the plate from below while the other half covers the cup, so both come out clean."],
+   ["Если грязную тарелку уже некуда поставить так, чтобы снизу она была открыта, — оставить её на следующий цикл или помыть руками. Это лучше, чем плохо отмытая загрузка.",
+    "Si ya no queda sitio para poner un plato sucio con la parte de abajo despejada, dejarlo para el siguiente ciclo o lavarlo a mano. Mejor eso que una carga mal lavada.",
+    "If there is no room left to stand a dirty plate with its underside exposed, leave it for the next cycle or wash it by hand. Better that than a badly washed load."],
+   ["Таблетку — в отсек, не на дно. Соль и ополаскиватель, если горит индикатор. Программа Eco 50–60 °C.",
+    "La pastilla en su compartimento, no en el fondo. Sal y abrillantador si está encendido el indicador. Programa Eco 50–60 °C.",
+    "Tablet in its compartment, not loose in the bottom. Salt and rinse aid if the light is on. Eco programme 50–60 °C."]
   ],
   nv:[
-   ["Деревянные доски и ножи, чугун, тонкое стекло, антипригарные сковороды — только руками.","Tablas y cuchillos de madera, hierro fundido, cristal fino y sartenes antiadherentes: solo a mano.","Wooden boards and knives, cast iron, thin glass, non-stick pans — hand wash only."],
-   ["Не вкладывать посуду одну в другую — вода не проходит.","No meter una pieza dentro de otra: el agua no llega.","Don't nest items — water can't reach."],
-   ["Не перегружать: лучше два цикла, чем один плохой.","No sobrecargar: mejor dos ciclos que uno mal hecho.","Don't overload: two cycles beat one bad one."]
+   ["Не вкладывать посуду одну в другую — вода не проходит.",
+    "No meter una pieza dentro de otra: el agua no llega.",
+    "Don't nest items — water can't reach."],
+   ["Не перегружать: лучше два цикла, чем один плохой.",
+    "No sobrecargar: mejor dos ciclos que uno mal hecho.",
+    "Don't overload: two cycles beat one bad one."],
+   ["Не ставить высокое в центр и не закрывать дозатор.",
+    "No poner nada alto en el centro ni tapar el dosificador.",
+    "Nothing tall in the centre, and never cover the dispenser."]
   ]
  },
  shelves:{
@@ -613,27 +684,6 @@ function badge(x,y,n){
   return '<circle cx="'+x+'" cy="'+y+'" r="10.5" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.2"/>'+
          '<text x="'+x+'" y="'+(y+3.8)+'" text-anchor="middle" font-family="monospace" font-size="11" fill="var(--ink)">'+n+'</text>';
 }
-function svgDishwasher(){
-  var s = '<svg viewBox="0 0 360 228" role="img" aria-hidden="true">';
-  /* upper basket */
-  s += '<rect x="28" y="26" width="304" height="62" rx="7" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.6"/>';
-  var i, x;
-  for(i=0;i<5;i++){ x = 46+i*22; s += '<rect x="'+x+'" y="38" width="16" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>'; }
-  for(i=0;i<3;i++){ x = 196+i*42; s += '<path d="M'+x+' 66 L'+(x+8)+' 40 L'+(x+34)+' 40 L'+(x+26)+' 66 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>'; }
-  /* lower basket */
-  s += '<rect x="28" y="120" width="304" height="74" rx="7" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.6"/>';
-  for(i=0;i<10;i++){ x = 148+i*13; s += '<rect x="'+x+'" y="132" width="5" height="50" rx="2.5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.1"/>'; }
-  s += '<rect x="44" y="136" width="40" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>';
-  s += '<rect x="90" y="142" width="34" height="38" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>';
-  s += '<path d="M124 150 L136 146" stroke="var(--accent)" stroke-width="2" fill="none"/>';
-  /* cutlery basket */
-  s += '<rect x="288" y="130" width="38" height="56" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>';
-  for(i=0;i<4;i++){ x = 295+i*8; s += '<line x1="'+x+'" y1="136" x2="'+x+'" y2="180" stroke="var(--accent)" stroke-width="1.6"/>'; }
-  /* door */
-  s += '<line x1="28" y1="208" x2="332" y2="208" stroke="var(--line-strong)" stroke-width="2" stroke-dasharray="7 5"/>';
-  s += badge(100,26,1) + badge(258,26,2) + badge(212,120,3) + badge(84,120,4) + badge(307,120,5) + badge(180,208,6);
-  return s + '</svg>';
-}
 function svgShelf(){
   var s = '<svg viewBox="0 0 360 206" role="img" aria-hidden="true">';
   s += '<rect x="24" y="14" width="312" height="176" rx="6" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.8"/>';
@@ -663,7 +713,7 @@ function svgShelf(){
   s += badge(74,46,1) + badge(290,46,2) + badge(120,124,3) + badge(252,124,4);
   return s + '</svg>';
 }
-var DIAGRAMS = {dishwasher:svgDishwasher, shelf:svgShelf};
+var DIAGRAMS = {shelf:svgShelf};
 
 /* ---------------- state ---------------- */
 var KEY = "casalimpia.v2";
@@ -775,6 +825,17 @@ function fill(s,o){ return s.replace(/\{(\w+)\}/g, function(_,k){ return o[k]; }
 function guideBody(key, li){
   var g = GUIDES[key], i = (li===undefined?L:li), h = "";
   if(g.note) h += '<p class="gnote">'+g.note[i]+'</p>';
+  if(g.ph){
+    g.ph.forEach(function(p){
+      h += '<figure class="photo"><img src="'+p.src+'" alt="" loading="lazy" decoding="async">'+
+           '<figcaption>'+p.c[i]+'</figcaption></figure>';
+    });
+  }
+  if(g.hands){
+    h += '<div class="ghands"><h4>'+UI.handsLbl[i]+'</h4><ul>';
+    g.hands.forEach(function(x){ h += '<li>'+x[i]+'</li>'; });
+    h += '</ul></div>';
+  }
   if(g.d && DIAGRAMS[g.d]){
     h += '<div class="diagram">'+DIAGRAMS[g.d]()+'</div>';
     if(g.l){
