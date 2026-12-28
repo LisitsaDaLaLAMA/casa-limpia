@@ -440,7 +440,7 @@ var ZONES = [
  {id:"bath", n:["Ванная","Baño","Bathroom"], tasks:[
   T("b1",15,"each",null,"Душ: стены, поддон, слив","Ducha: paredes, plato y desagüe","Shower: walls, tray, drain"),
   T("b2",10,"each","antical","Стеклянная ширма: антиизвестковое, сквидж, насухо","Mampara: antical, limpiacristales de goma y secar","Glass screen: limescale remover, squeegee, dry"),
-  T("b3",10,"each",null,"Унитаз внутри, снаружи и вокруг основания","Inodoro por dentro, por fuera y alrededor de la base","Toilet inside, outside and around the base"),
+  T("b3",15,"each","rim","Унитаз внутри, снаружи и вокруг основания, и под ободком","Inodoro por dentro, por fuera, alrededor de la base y bajo el borde","Toilet inside, outside, around the base and under the rim"),
   T("b4",10,"each",null,"Раковина, смеситель, зеркало","Lavabo, grifo y espejo","Basin, tap, mirror"),
   T("b5",15,"each","mold","Проверить и обработать плесень: швы, силикон, углы","Revisar y tratar el moho: juntas, silicona, esquinas","Check and treat mould: grout, silicone, corners"),
   T("b6",5,"each",null,"Поменять полотенца","Cambiar las toallas","Change the towels"),
@@ -452,7 +452,7 @@ var ZONES = [
   T("s1",15,"week","bed","Перестелить постель свежим бельём","Cambiar la cama con sábanas limpias","Change the bed with fresh linen"),
   T("s2",5,"each",null,"Расправить кровать, сложить пледы","Hacer la cama y doblar las mantas","Make the bed, fold the blankets"),
   T("s3",10,"each",null,"Пыль: подоконник, комод, светильники","Polvo: ventana, cómoda, lámparas","Dust: windowsill, dresser, lamps"),
-  T("s4",15,"each",null,"Пол: пропылесосить, в том числе под кроватью, и вымыть","Suelo: aspirar también debajo de la cama y fregar","Floor: vacuum, including under the bed, then mop"),
+  T("s4",15,"each","underbed","Пол: пропылесосить, в том числе под кроватью, и вымыть","Suelo: aspirar también debajo de la cama y fregar","Floor: vacuum, including under the bed, then mop"),
   T("s5",5,"each","mold","Проветрить 15 минут, проверить углы на плесень","Ventilar 15 minutos y revisar las esquinas por si hay moho","Air the room for 15 min, check corners for mould"),
   T("s6",10,"each","tidy","Разложить одежду: в шкаф или в стирку","Ordenar la ropa: al armario o a la lavadora","Sort clothes: wardrobe or laundry"),
   T("s7",20,"week","ironing","Глажка того, что в корзине","Planchar lo que haya en el cesto","Iron what is in the basket")
@@ -591,6 +591,72 @@ var GUIDES = {
    ["Не ставить стаканы вплотную — скалываются края.","No poner los vasos pegados: se desportillan los bordes.","Don't pack glasses tight — the rims chip."]
   ]
  },
+ rim:{
+  t:["Чёрный налёт под ободком унитаза","La mancha negra bajo el borde del inodoro","The black marks under the toilet rim"],
+  note:["Это не известковый налёт, а плесень: под ободком всегда сыро и нет света. Обычное средство для поверхностей её не берёт — нужен гель, который держится на стенке и работает 15–30 минут.",
+        "No es cal, es moho: bajo el borde siempre hay humedad y no entra luz. Un limpiador normal no lo quita; hace falta un gel que se agarre a la pared y actúe de 15 a 30 minutos.",
+        "This is not limescale, it is mould: under the rim it is always damp and dark. An ordinary cleaner won't shift it; you need a gel that clings to the wall and works for 15–30 minutes."],
+  ph:[
+   {src:"img/toilet-rim.jpg", c:[
+    "Вот эти чёрные точки под ободком. Их видно, только если заглянуть под край.",
+    "Estas son las manchas negras bajo el borde. Solo se ven si se mira por debajo del reborde.",
+    "These are the black marks under the rim. You only see them if you look up under the edge."]}
+  ],
+  s:[
+   ["Начать с этого в самом начале уборки — средству нужно время, а вы пока делаете остальное.",
+    "Empezar por esto al principio de la limpieza: el producto necesita tiempo y mientras tanto se hace el resto.",
+    "Do this first thing: the product needs time, and you get on with the rest meanwhile."],
+   ["Сначала пройти щёткой под ободком по всей окружности — снять плёнку, иначе гель не достанет до налёта.",
+    "Primero pasar el cepillo por todo el borde para quitar la película: si no, el gel no llega a la suciedad.",
+    "First run the brush right round under the rim to break the film, otherwise the gel never reaches the dirt."],
+   ["Нанести гель для унитаза под ободок по всей окружности, чтобы он стекал по стенке.",
+    "Aplicar el gel para inodoro bajo el borde, en todo el contorno, para que resbale por la pared.",
+    "Apply toilet gel under the rim all the way round so it runs down the wall of the bowl."],
+   ["Оставить минимум на 15 минут, лучше на 30. Вернуться к унитазу в конце уборки.",
+    "Dejar actuar 15 minutos como mínimo, mejor 30. Volver al inodoro al final de la limpieza.",
+    "Leave it at least 15 minutes, better 30. Come back to the toilet at the end of the cleaning."],
+   ["Пройти щёткой ещё раз, особенно под самым ободком, куда щётка обычно не достаёт. Смыть.",
+    "Pasar el cepillo otra vez, sobre todo justo bajo el borde, donde no suele llegar. Tirar de la cadena.",
+    "Brush again, especially right up under the rim where the brush usually misses. Flush."],
+   ["Если чёрные точки остались — повторить гелем с хлором (con lejía) и оставить на 30 минут.",
+    "Si quedan manchas negras, repetir con un gel con lejía y dejarlo 30 minutos.",
+    "If black marks remain, repeat with a bleach gel and leave it 30 minutes."],
+   ["В конце вытереть насухо ободок снаружи и место, где крышка крепится к чаше.",
+    "Al final, secar bien el borde por fuera y la zona donde la tapa se une a la taza.",
+    "Finally dry the outside of the rim and where the seat fixes to the bowl."]
+  ],
+  nv:[
+   ["Не смешивать хлорный гель с antical или уксусом — выделяется опасный газ. Меняете средство — сначала смойте водой.",
+    "No mezclar el gel con lejía con antical ni vinagre: se desprende un gas peligroso. Si se cambia de producto, enjuagar antes con agua.",
+    "Never mix bleach gel with limescale remover or vinegar — it gives off a dangerous gas. If you switch product, rinse with water first."],
+   ["Не тереть металлической мочалкой: царапины на глазури, и грязь будет садиться ещё быстрее.",
+    "No frotar con estropajo metálico: raya el esmalte y luego la suciedad se agarra todavía más rápido.",
+    "Don't scrub with a metal scourer: it scratches the glaze and dirt then sticks even faster."]
+  ]
+ },
+ underbed:{
+  t:["Пол под кроватью","El suelo debajo de la cama","The floor under the bed"],
+  ph:[
+   {src:"img/under-bed.jpg", c:[
+    "Кровать на ножках, под ней есть проход до стены — шваброй и пылесосом туда реально дотянуться.",
+    "La cama está sobre patas y por debajo se llega hasta la pared: la mopa y el aspirador entran sin problema.",
+    "The bed stands on legs and there is clearance right to the wall — mop and vacuum both reach."]}
+  ],
+  s:[
+   ["Выдвинуть из-под кровати чемодан, коробки и всё остальное, что там стоит.",
+    "Sacar de debajo de la cama la maleta, las cajas y todo lo que haya.",
+    "Pull out the suitcase, boxes and anything else stored under the bed."],
+   ["Пропылесосить до самой стены и по углам, вдоль плинтуса — там собирается больше всего пыли.",
+    "Aspirar hasta la pared y por las esquinas, a lo largo del rodapié: ahí es donde más polvo se junta.",
+    "Vacuum right up to the wall and along the skirting, into the corners — that is where the dust gathers."],
+   ["Вымыть пол шваброй, тоже доходя до стены, а не только по краю кровати.",
+    "Fregar el suelo llegando también hasta la pared, no solo por el borde de la cama.",
+    "Mop the floor, again reaching the wall, not just the edge of the bed."],
+   ["Поставить вещи обратно на свои места.",
+    "Volver a colocar las cosas en su sitio.",
+    "Put everything back where it was."]
+  ]
+ },
  mold:{
   t:["Плесень: как с ней бороться","El moho: cómo tratarlo","Mould: how to deal with it"],
   s:[
@@ -671,7 +737,12 @@ var GUIDES = {
    ["Полы: нейтральное средство для плитки и микрофибровая швабра.","Suelos: producto neutro para baldosa y mopa de microfibra.","Floors: neutral tile cleaner and a microfibre mop."],
    ["Стекло и зеркала: средство для стёкол плюс сквидж.","Cristales y espejos: limpiacristales y goma.","Glass and mirrors: glass cleaner plus squeegee."],
    ["Тряпки для ванной и для кухни — разные, по цветам, не путать.","Trapos distintos para baño y cocina, por colores, no mezclar.","Separate cloths for bathroom and kitchen, by colour, never mixed."],
-   ["Если что-то заканчивается — отметить флажком в приложении или написать сразу.","Si algo se está acabando, marcarlo con la banderita en la aplicación o avisar.","If something is running out, flag it in the app or send a message."]
+   ["Перчатки, тряпки, швабра, пылесос и все средства уже есть в доме — приносить ничего не нужно.",
+    "Los guantes, los trapos, la mopa, el aspirador y todos los productos ya están en la casa: no hace falta traer nada.",
+    "Gloves, cloths, mop, vacuum and all the products are already in the flat — there is no need to bring anything."],
+   ["Если что-то заканчивается — отметить флажком в приложении или написать в WhatsApp.",
+    "Si algo se está acabando, marcarlo con la banderita en la aplicación o escribir por WhatsApp.",
+    "If something is running out, flag it in the app or send a WhatsApp message."]
   ],
   nv:[
    ["Не смешивать лейку (lejía) с antical или уксусом.","No mezclar lejía con antical o vinagre.","Never mix bleach with limescale remover or vinegar."],
@@ -679,7 +750,7 @@ var GUIDES = {
   ]
  }
 };
-var GUIDE_ORDER = ["dishwasher","shelves","products","mold","antical","windows","bed","ironing","tidy"];
+var GUIDE_ORDER = ["dishwasher","shelves","products","rim","mold","antical","underbed","windows","bed","ironing","tidy"];
 
 /* ---------------- diagrams ---------------- */
 function badge(x,y,n){
