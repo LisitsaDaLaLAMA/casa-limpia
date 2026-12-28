@@ -458,51 +458,51 @@ function T(id,min,freq,guide,ru,es,en){return {id:id,min:min,freq:freq,guide:gui
 
 var ZONES = [
  {id:"kitchen", n:["Кухня-гостиная","Cocina-salón","Kitchen-living room"], tasks:[
-  T("k1",10,"each","dishwasher","Загрузить и запустить посудомойку","Cargar y poner el lavavajillas","Load and start the dishwasher"),
   T("k2",10,"each","shelves","Разобрать посудомойку, расставить посуду по полкам","Vaciar el lavavajillas y colocar la vajilla en los estantes","Empty the dishwasher, put everything on the shelves"),
+  T("k10",15,"each","tidy","Разложить вещи по местам: стол, диван, поверхности","Recoger y ordenar: mesa, sofá, superficies","Put things back: table, sofa, surfaces"),
+  T("k1",10,"each","dishwasher","Загрузить и запустить посудомойку","Cargar y poner el lavavajillas","Load and start the dishwasher"),
+  T("k6",10,"each","antical","Раковина и смеситель: антиизвестковое средство, вытереть насухо","Fregadero y grifo: antical y secar bien","Sink and tap: limescale remover, dry off"),
   T("k3",10,"each",null,"Протереть рабочие поверхности и фартук","Limpiar las encimeras y el salpicadero","Wipe the worktops and splashback"),
   T("k4",15,"each",null,"Вымыть плиту и вытяжку: решётка, панель, кнопки","Limpiar la placa y la campana: rejilla, panel, mandos","Clean the hob and extractor: grill, panel, knobs"),
   T("k5",10,"week",null,"Протереть фасады шкафов от жирных пятен","Limpiar las puertas de los armarios (grasa)","Wipe cupboard fronts (grease marks)"),
-  T("k6",10,"each","antical","Раковина и смеситель: антиизвестковое средство, вытереть насухо","Fregadero y grifo: antical y secar bien","Sink and tap: limescale remover, dry off"),
   T("k8",15,"month",null,"Холодильник: протереть полки, убрать просроченное","Nevera: limpiar estantes y retirar lo caducado","Fridge: wipe shelves, remove expired food"),
+  T("k12",12,"each",null,"Пыль: полки, телевизор, светильники","Polvo: estanterías, televisión, lámparas","Dust: shelves, TV, lamps"),
   T("k9",5,"each","trash","Вынести мусор и поменять пакеты","Sacar la basura y cambiar las bolsas","Take out the rubbish and change the bags"),
-  T("k10",15,"each","tidy","Разложить вещи по местам: стол, диван, поверхности","Recoger y ordenar: mesa, sofá, superficies","Put things back: table, sofa, surfaces"),
-  T("k11",20,"each",null,"Пол: подмести или пропылесосить, затем вымыть","Suelo: barrer o aspirar y luego fregar","Floor: sweep or vacuum, then mop"),
-  T("k12",12,"each",null,"Пыль: полки, телевизор, светильники","Polvo: estanterías, televisión, lámparas","Dust: shelves, TV, lamps")
+  T("k11",20,"each",null,"Пол: подмести или пропылесосить, затем вымыть","Suelo: barrer o aspirar y luego fregar","Floor: sweep or vacuum, then mop")
  ]},
  {id:"bath", n:["Ванная","Baño","Bathroom"], tasks:[
+  T("b5",15,"each","mold","Проверить и обработать плесень: швы, силикон, углы","Revisar y tratar el moho: juntas, silicona, esquinas","Check and treat mould: grout, silicone, corners"),
+  T("b9",8,"month",null,"Вентиляционная решётка: снять пыль","Rejilla de ventilación: quitar el polvo","Extractor vent: dust it off"),
   T("b1",15,"each",null,"Душ: стены, поддон, слив","Ducha: paredes, plato y desagüe","Shower: walls, tray, drain"),
   T("b2",10,"each","antical","Стеклянная ширма: антиизвестковое, сквидж, насухо","Mampara: antical, limpiacristales de goma y secar","Glass screen: limescale remover, squeegee, dry"),
-  T("b3",15,"each","rim","Унитаз внутри, снаружи и вокруг основания, и под ободком","Inodoro por dentro, por fuera, alrededor de la base y bajo el borde","Toilet inside, outside, around the base and under the rim"),
   T("b4",10,"each",null,"Раковина, смеситель, зеркало","Lavabo, grifo y espejo","Basin, tap, mirror"),
-  T("b5",15,"each","mold","Проверить и обработать плесень: швы, силикон, углы","Revisar y tratar el moho: juntas, silicona, esquinas","Check and treat mould: grout, silicone, corners"),
-  T("b6",5,"each",null,"Поменять полотенца","Cambiar las toallas","Change the towels"),
-  T("b7",10,"each",null,"Пол и плинтусы","Suelo y rodapiés","Floor and skirting"),
+  T("b3",15,"each","rim","Унитаз внутри, снаружи и вокруг основания, и под ободком","Inodoro por dentro, por fuera, alrededor de la base y bajo el borde","Toilet inside, outside, around the base and under the rim"),
   T("b8",5,"each",null,"Пополнить: мыло, бумага, шампунь","Reponer: jabón, papel, champú","Restock: soap, paper, shampoo"),
-  T("b9",8,"month",null,"Вентиляционная решётка: снять пыль","Rejilla de ventilación: quitar el polvo","Extractor vent: dust it off")
+  T("b6",5,"each",null,"Поменять полотенца","Cambiar las toallas","Change the towels"),
+  T("b7",10,"each",null,"Пол и плинтусы","Suelo y rodapiés","Floor and skirting")
  ]},
  {id:"bed", n:["Спальня","Dormitorio","Bedroom"], tasks:[
-  T("s1",15,"week","bed","Перестелить постель свежим бельём","Cambiar la cama con sábanas limpias","Change the bed with fresh linen"),
-  T("s2",5,"each",null,"Расправить кровать, сложить пледы","Hacer la cama y doblar las mantas","Make the bed, fold the blankets"),
-  T("s3",10,"each",null,"Пыль: подоконник, комод, светильники","Polvo: ventana, cómoda, lámparas","Dust: windowsill, dresser, lamps"),
-  T("s4",15,"each","underbed","Пол: пропылесосить, в том числе под кроватью, и вымыть","Suelo: aspirar también debajo de la cama y fregar","Floor: vacuum, including under the bed, then mop"),
   T("s5",5,"each","mold","Проветрить 15 минут, проверить углы на плесень","Ventilar 15 minutos y revisar las esquinas por si hay moho","Air the room for 15 min, check corners for mould"),
   T("s6",10,"each","tidy","Разложить одежду: в шкаф или в стирку","Ordenar la ropa: al armario o a la lavadora","Sort clothes: wardrobe or laundry"),
-  T("s7",20,"week","ironing","Глажка того, что в корзине","Planchar lo que haya en el cesto","Iron what is in the basket")
+  T("s1",15,"week","bed","Перестелить постель свежим бельём","Cambiar la cama con sábanas limpias","Change the bed with fresh linen"),
+  T("s2",5,"each",null,"Расправить кровать, сложить пледы","Hacer la cama y doblar las mantas","Make the bed, fold the blankets"),
+  T("s7",20,"week","ironing","Глажка того, что в корзине","Planchar lo que haya en el cesto","Iron what is in the basket"),
+  T("s3",10,"each",null,"Пыль: подоконник, комод, светильники","Polvo: ventana, cómoda, lámparas","Dust: windowsill, dresser, lamps"),
+  T("s4",15,"each","underbed","Пол: пропылесосить, в том числе под кроватью, и вымыть","Suelo: aspirar también debajo de la cama y fregar","Floor: vacuum, including under the bed, then mop")
  ]},
  {id:"patio", n:["Патио","Patio","Patio"], tasks:[
-  T("p1",15,"week",null,"Подмести пол патио","Barrer el suelo del patio","Sweep the patio floor"),
-  T("p2",10,"week",null,"Протереть стол и стулья от соли и пыли","Limpiar mesa y sillas (sal y polvo)","Wipe table and chairs (salt and dust)"),
   T("p3",5,"each",null,"Полить растения","Regar las plantas","Water the plants"),
+  T("p2",10,"week",null,"Протереть стол и стулья от соли и пыли","Limpiar mesa y sillas (sal y polvo)","Wipe table and chairs (salt and dust)"),
   T("p4",8,"week",null,"Убрать листья из слива и водостока","Quitar las hojas del desagüe","Clear leaves from the drain"),
+  T("p1",15,"week",null,"Подмести пол патио","Barrer el suelo del patio","Sweep the patio floor"),
   T("p5",20,"month",null,"Вымыть пол патио со шваброй","Fregar el suelo del patio","Mop the patio floor")
  ]},
  {id:"general", n:["По всей квартире","Toda la casa","Whole flat"], tasks:[
   T("g1",15,"week",null,"Стирка: запустить машину и развесить","Lavadora: ponerla y tender la ropa","Laundry: run the machine and hang it out"),
   T("g2",10,"week",null,"Зеркала и стеклянные поверхности","Espejos y superficies de cristal","Mirrors and glass surfaces"),
-  T("g3",30,"month","windows","Окна внутри: стёкла, рамы, желобки","Ventanas por dentro: cristales, marcos y guías","Windows inside: glass, frames, tracks"),
   T("g4",10,"month",null,"Протереть двери, ручки и выключатели","Limpiar puertas, manillas e interruptores","Wipe doors, handles and switches"),
   T("g5",15,"month",null,"Пропылесосить диван и мягкую мебель","Aspirar el sofá y los tapizados","Vacuum the sofa and upholstery"),
+  T("g3",30,"month","windows","Окна внутри: стёкла, рамы, желобки","Ventanas por dentro: cristales, marcos y guías","Windows inside: glass, frames, tracks"),
   T("g6",20,"month",null,"Вымыть плинтусы по всей квартире","Fregar los rodapiés de toda la casa","Wash the skirting boards throughout")
  ]}
 ];
