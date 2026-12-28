@@ -123,6 +123,13 @@ textarea{resize:vertical;min-height:62px;line-height:1.45}
 :root[data-mode="cleaner"] .task[data-on="0"]{display:none}
 :root[data-mode="cleaner"] .zone[data-empty="1"]{display:none}
 :root[data-mode="cleaner"] .topbar{background:var(--accent-soft);border-bottom-color:var(--accent)}
+.intro{margin-top:18px;background:var(--surface);border:1px solid var(--accent);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+.intro h3{font-size:19px;margin-bottom:8px}
+.intro ul{margin:0 0 14px;padding-left:19px;color:var(--ink);font-size:14.5px;line-height:1.5}
+.intro li{margin-bottom:5px}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
+.introagain{display:inline-block;margin:14px 0 0 12px;font-size:13px;font-weight:600}
+.introagain[hidden]{display:none}
 .datechip{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:6px 13px}
 
 .guidepanel{display:none;padding:2px 16px 18px 49px;border-bottom:1px solid var(--line);background:var(--surface)}
@@ -243,6 +250,12 @@ footer{max-width:780px;margin:30px auto 0;padding:18px 16px 0;color:var(--faint)
       <h2 id="leadTitle"></h2>
       <p id="leadText"></p>
       <div class="datechip" id="dateChip" hidden></div>
+      <button type="button" class="linkbtn introagain" id="introAgain" hidden></button>
+      <div class="intro" id="introCard" hidden>
+        <h3 id="introTitle"></h3>
+        <ul id="introList"></ul>
+        <button type="button" class="btn btn-primary" id="introOk"></button>
+      </div>
     </div>
 
     <div class="ctrlrow noprint" id="ownerCtrls">
@@ -345,6 +358,27 @@ var UI = {
   ownerLeadText:["Отметьте задачи, затем соберите сообщение — его можно отправить клинеру в WhatsApp или распечатать как список.","Marca las tareas y luego genera el mensaje: se puede enviar por WhatsApp o imprimir como lista.","Tick the tasks, then build the message — send it over WhatsApp or print it as a checklist."],
   cleanerLead:["Задачи на эту уборку","Tareas de esta limpieza","Tasks for this visit"],
   cleanerLeadText:["Отмечайте сделанное. Флажок справа — если что-то не получилось или закончилось средство. «Как?» открывает инструкцию.","Marca lo que ya está hecho. La banderita es para avisar de un problema o de un producto que se ha acabado. «¿Cómo?» abre la instrucción.","Tick off what is done. The flag reports a problem or a product that ran out. \"How?\" opens the guide."],
+
+  introTitle:["Здравствуйте! Меня зовут Лиса","¡Hola! Me llamo Lisa","Hi! My name is Lisa"],
+  introItems:[
+    ["Вся работа идёт через эту страницу.",
+     "Перед каждой уборкой я отмечаю здесь обязательные задачи на этот день. Делайте, пожалуйста, именно их.",
+     "Сделали задачу — поставьте галочку. Что-то не получилось или закончилось средство — нажмите флажок.",
+     "Как у нас что делается (например, как загружать посудомойку) — в кнопке «Как?» и во вкладке «Инструкции». Пожалуйста, прочитайте их: в этом доме некоторые вещи делаются определённым образом.",
+     "В конце нажмите «Собрать отчёт» и отправьте его мне в WhatsApp."],
+    ["Todo el trabajo va por esta página.",
+     "Antes de cada limpieza marco aquí las tareas obligatorias de ese día. Por favor, haz justo esas.",
+     "Cuando termines una tarea, márcala. Si algo no sale o se acaba un producto, pulsa la banderita.",
+     "Cómo hacemos las cosas en esta casa (por ejemplo, cómo cargar el lavavajillas) está en «¿Cómo?» y en la pestaña «Instrucciones». Por favor, léelas: aquí algunas cosas se hacen de una forma concreta.",
+     "Al final pulsa «Generar informe» y envíamelo por WhatsApp."],
+    ["All the work goes through this page.",
+     "Before each cleaning I mark the required tasks for that day here. Please do exactly those.",
+     "When a task is done, tick it. If something didn't work or a product ran out, tap the flag.",
+     "How we do things in this home (for example, how to load the dishwasher) is under \"How?\" and in the Guides tab. Please read them: some things here are done in a specific way.",
+     "At the end, tap \"Build report\" and send it to me on WhatsApp."]
+  ],
+  introOk:["Понятно","Entendido","Got it"],
+  introAgain:["Как мы работаем","Cómo trabajamos","How we work"],
 
   dateLbl:["Дата уборки","Fecha de la limpieza","Cleaning date"],
   timeLbl:["Во сколько","A qué hora","What time"],
@@ -800,7 +834,7 @@ var HOME = "https://lisitsadalalama.github.io/casa-limpia/";
 var state = {
   mode:"owner", tab:"plan", date:todayISO(), time:"", note:"", cnote:"",
   sel:{}, done:{}, flag:{}, applink:HOME, pg:false, msgLang:null, lastCode:"",
-  locked:false, langChosen:false
+  locked:false, langChosen:false, introSeen:false
 };
 
 function todayISO(){
@@ -812,7 +846,7 @@ function save(){
     localStorage.setItem(KEY, JSON.stringify({
       lang:LANGS[L], mode:state.mode, date:state.date, time:state.time, note:state.note, cnote:state.cnote,
       sel:state.sel, done:state.done, flag:state.flag, applink:state.applink, pg:state.pg,
-      locked:state.locked, langChosen:state.langChosen
+      locked:state.locked, langChosen:state.langChosen, introSeen:state.introSeen
     }));
   }catch(e){}
 }
@@ -830,6 +864,7 @@ function load(){
     state.sel = o.sel || {}; state.done = o.done || {}; state.flag = o.flag || {};
     if(o.applink) state.applink = o.applink;
     state.pg = !!o.pg; state.locked = !!o.locked; state.langChosen = !!o.langChosen;
+    state.introSeen = !!o.introSeen;
     return true;
   }catch(e){ return false; }
 }
@@ -1025,6 +1060,14 @@ function renderChrome(){
   var dc = document.getElementById("dateChip");
   dc.hidden = owner;
   dc.textContent = fmtDate(state.date) + (state.time ? " · " + state.time : "");
+  document.getElementById("introCard").hidden = owner || state.introSeen;
+  document.getElementById("introTitle").textContent = tr(UI.introTitle);
+  var il = document.getElementById("introList"); il.innerHTML = "";
+  UI.introItems[L].forEach(function(s){ var li = document.createElement("li"); li.textContent = s; il.appendChild(li); });
+  document.getElementById("introOk").textContent = tr(UI.introOk);
+  var ia = document.getElementById("introAgain");
+  ia.hidden = owner || !state.introSeen;
+  ia.textContent = tr(UI.introAgain);
 
   document.getElementById("dateLbl").textContent = tr(UI.dateLbl);
   document.getElementById("timeLbl").textContent = tr(UI.timeLbl);
@@ -1225,6 +1268,13 @@ document.getElementById("linkIn").addEventListener("input", function(e){
   state.applink = e.target.value.trim(); save(); refreshShare();
 });
 document.getElementById("msgLang").addEventListener("change", refreshShare);
+document.getElementById("introOk").addEventListener("click", function(){
+  state.introSeen = true; save(); renderChrome();
+});
+document.getElementById("introAgain").addEventListener("click", function(){
+  state.introSeen = false; state.tab = "plan"; save(); renderChrome(); updateTally();
+  window.scrollTo(0, 0);
+});
 document.getElementById("copyMsg").addEventListener("click", function(){ copyFrom("msgOut","copyToast"); });
 document.getElementById("copyRep").addEventListener("click", function(){ copyFrom("repOut","repToast"); });
 document.getElementById("pgCheck").addEventListener("change", function(e){
