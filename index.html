@@ -430,9 +430,8 @@ var ZONES = [
   T("k4",15,"each",null,"Вымыть плиту и вытяжку: решётка, панель, кнопки","Limpiar la placa y la campana: rejilla, panel, mandos","Clean the hob and extractor: grill, panel, knobs"),
   T("k5",10,"week",null,"Протереть фасады шкафов от жирных пятен","Limpiar las puertas de los armarios (grasa)","Wipe cupboard fronts (grease marks)"),
   T("k6",10,"each","antical","Раковина и смеситель: антиизвестковое средство, вытереть насухо","Fregadero y grifo: antical y secar bien","Sink and tap: limescale remover, dry off"),
-  T("k7",8,"week",null,"Микроволновка внутри и снаружи","Microondas por dentro y por fuera","Microwave inside and out"),
   T("k8",15,"month",null,"Холодильник: протереть полки, убрать просроченное","Nevera: limpiar estantes y retirar lo caducado","Fridge: wipe shelves, remove expired food"),
-  T("k9",8,"each",null,"Вынести мусор, поменять пакеты, вымыть ведро","Sacar la basura, cambiar las bolsas, lavar el cubo","Take out the rubbish, change bags, wash the bin"),
+  T("k9",5,"each","trash","Вынести мусор и поменять пакеты","Sacar la basura y cambiar las bolsas","Take out the rubbish and change the bags"),
   T("k10",15,"each","tidy","Разложить вещи по местам: стол, диван, поверхности","Recoger y ordenar: mesa, sofá, superficies","Put things back: table, sofa, surfaces"),
   T("k11",20,"each",null,"Пол: подмести или пропылесосить, затем вымыть","Suelo: barrer o aspirar y luego fregar","Floor: sweep or vacuum, then mop"),
   T("k12",12,"each",null,"Пыль: полки, телевизор, светильники","Polvo: estanterías, televisión, lámparas","Dust: shelves, TV, lamps")
@@ -477,6 +476,14 @@ var ZONES = [
 var ALL = [];
 ZONES.forEach(function(z){ z.tasks.forEach(function(t){ t.zone = z.id; ALL.push(t); }); });
 var BY_ID = {}; ALL.forEach(function(t){ BY_ID[t.id] = t; });
+
+/* Frozen bit order for plan codes. APPEND-ONLY: never reorder, never delete an entry.
+   An id whose task no longer exists keeps its slot, so links already sent stay correct. */
+var BITS = ["k1","k2","k3","k4","k5","k6","k7","k8","k9","k10","k11","k12",
+            "b1","b2","b3","b4","b5","b6","b7","b8","b9",
+            "s1","s2","s3","s4","s5","s6","s7",
+            "p1","p2","p3","p4","p5",
+            "g1","g2","g3","g4","g5","g6"];
 
 /* ---------------- guides ---------------- */
 var GUIDES = {
@@ -552,9 +559,9 @@ var GUIDES = {
    ["Если грязную тарелку уже некуда поставить так, чтобы снизу она была открыта, — оставить её на следующий цикл или помыть руками. Это лучше, чем плохо отмытая загрузка.",
     "Si ya no queda sitio para poner un plato sucio con la parte de abajo despejada, dejarlo para el siguiente ciclo o lavarlo a mano. Mejor eso que una carga mal lavada.",
     "If there is no room left to stand a dirty plate with its underside exposed, leave it for the next cycle or wash it by hand. Better that than a badly washed load."],
-   ["Таблетку — в отсек, не на дно. Соль и ополаскиватель, если горит индикатор. Программа Eco 50–60 °C.",
-    "La pastilla en su compartimento, no en el fondo. Sal y abrillantador si está encendido el indicador. Programa Eco 50–60 °C.",
-    "Tablet in its compartment, not loose in the bottom. Salt and rinse aid if the light is on. Eco programme 50–60 °C."]
+   ["Таблетку — в отсек, не на дно. Соль и ополаскиватель, если горит индикатор. Программа Universal — вторая в списке, идёт около 2 ч 10 мин.",
+    "La pastilla en su compartimento, no en el fondo. Sal y abrillantador si está encendido el indicador. Programa Universal, el segundo de la lista: dura unas 2 h 10 min.",
+    "Tablet in its compartment, not loose in the bottom. Salt and rinse aid if the light is on. Universal programme — second in the list, it runs about 2 h 10 min."]
   ],
   nv:[
    ["Не вкладывать посуду одну в другую — вода не проходит.",
@@ -569,26 +576,47 @@ var GUIDES = {
   ]
  },
  shelves:{
-  t:["Как расставлять посуду на полках","Cómo colocar la vajilla en los estantes","How to arrange the dishes"],
-  d:"shelf",
-  note:["Этот раздел пока общий — расстановку под нашу квартиру нужно уточнить и дописать.","Esta sección es general todavía: falta concretar la colocación de esta casa.","This section is still generic — the layout for this flat needs to be confirmed."],
-  l:[
-   ["Верхняя полка: чашки и стаканы вверх дном, в один ряд","Estante superior: tazas y vasos boca abajo, en una sola fila","Top shelf: cups and glasses upside down, single row"],
-   ["Верхняя полка: редко используемое — назад и наверх","Estante superior: lo que se usa poco, al fondo y arriba","Top shelf: rarely used items at the back and top"],
-   ["Нижняя полка: тарелки по размеру, большие снизу","Estante inferior: platos por tamaño, los grandes abajo","Bottom shelf: plates by size, large ones at the bottom"],
-   ["Нижняя полка: глубокие тарелки и пиалы — отдельной стопкой","Estante inferior: platos hondos y bols, en su propia pila","Bottom shelf: bowls in their own stack"]
+  t:["Как расставлять посуду на полках","Cómo colocar la vajilla en los estantes","How to arrange the dishes on the shelves"],
+  ph:[
+   {src:"img/shelf-plates.jpg", c:[
+    "Шкаф с тарелками. Внизу большие, наверху маленькие. Глубокое слева, плоское справа — на обеих полках. Подставка для ножей стоит на верхней полке слева.",
+    "El armario de los platos. Abajo los grandes, arriba los pequeños. Lo hondo a la izquierda y lo llano a la derecha, en los dos estantes. El soporte de cuchillos va arriba a la izquierda.",
+    "The plate cupboard. Large below, small above. Deep on the left, flat on the right, on both shelves. The knife holder stands on the top shelf, on the left."]},
+   {src:"img/shelf-mugs.jpg", c:[
+    "Соседний шкаф: все кружки на одной полке, рядом стаканы, дальше банки. Под шкафом на стене магнит для больших ножей.",
+    "El armario de al lado: todas las tazas en un mismo estante, al lado los vasos y después los botes. Bajo el armario hay una barra imantada para los cuchillos grandes.",
+    "The next cupboard: all the mugs on one shelf, glasses beside them, jars after that. Under the cupboard there is a magnetic strip for the big knives."]}
   ],
   s:[
-   ["Сначала протереть полку и дать ей высохнуть — посуду ставить только на сухое.","Primero limpiar el estante y dejarlo secar: la vajilla solo va sobre superficie seca.","Wipe the shelf first and let it dry — dishes only go on a dry surface."],
-   ["Посуду вытирать насухо. Мокрая оставляет пятна и запах.","Secar bien la vajilla: si está mojada, deja manchas y olor.","Dry the dishes properly. Wet ones leave marks and a smell."],
-   ["Тарелки по размеру: большие снизу, маленькие сверху, не больше 10–12 в стопке.","Platos por tamaño: grandes abajo, pequeños arriba, no más de 10–12 por pila.","Plates by size: large below, small above, no more than 10–12 per stack."],
-   ["Глубокие тарелки и пиалы — отдельной стопкой, не поверх плоских.","Platos hondos y bols en pila aparte, no encima de los llanos.","Bowls in a separate stack, not on top of flat plates."],
-   ["Чашки и стаканы — вверх дном, в один ряд, ручки в одну сторону.","Tazas y vasos boca abajo, en una fila, las asas hacia el mismo lado.","Cups and glasses upside down, in one row, handles facing the same way."],
-   ["Что берём каждый день — на уровне глаз. Редкое — наверх.","Lo de uso diario a la altura de los ojos; lo que se usa poco, arriba.","Everyday items at eye level; rarely used ones up top."]
+   ["Протереть полку и дать ей высохнуть. Посуду ставить только насухо вытертой — мокрая оставляет пятна и запах.",
+    "Limpiar el estante y dejarlo secar. Guardar solo vajilla bien seca: si está mojada, deja manchas y olor.",
+    "Wipe the shelf and let it dry. Only put away dishes that are properly dry — wet ones leave marks and a smell."],
+   ["Большие тяжёлые тарелки — на нижнюю полку: их проще снимать снизу, не поднимая вес на вытянутых руках.",
+    "Los platos grandes y pesados, en el estante de abajo: así se cogen sin levantar peso con los brazos estirados.",
+    "Large heavy plates go on the bottom shelf: easier to lift from there than reaching up with the weight."],
+   ["Маленькие и лёгкие тарелки и миски — на верхнюю полку.",
+    "Los platos pequeños y ligeros y los bols, en el estante de arriba.",
+    "Small, light plates and bowls go on the top shelf."],
+   ["Глубокое ставится слева, плоское справа — и на нижней полке, и на верхней. В одну стопку их не смешивать.",
+    "Lo hondo va a la izquierda y lo llano a la derecha, tanto abajo como arriba. No mezclarlos en la misma pila.",
+    "Deep goes on the left, flat on the right, on both shelves. Never mix them in the same stack."],
+   ["Кружки — все на одну полку в соседнем шкафу. Кружки одного стиля можно вставлять одна в другую.",
+    "Las tazas, todas en un mismo estante del armario de al lado. Las tazas del mismo juego pueden ir una dentro de otra.",
+    "Mugs all go on one shelf in the next cupboard. Mugs of the same set can sit one inside another."],
+   ["Стаканы — рядом с кружками, на той же полке. Дальше по полке банки.",
+    "Los vasos, al lado de las tazas, en el mismo estante. Después, los botes.",
+    "Glasses next to the mugs on the same shelf, then the jars."],
+   ["Большие ножи — на магнит на стене под шкафом с кружками. Не в ящик.",
+    "Los cuchillos grandes van en la barra imantada de la pared, bajo el armario de las tazas. No en el cajón.",
+    "Big knives go on the magnetic strip on the wall under the mug cupboard. Not in the drawer."]
   ],
   nv:[
-   ["Не ставить мокрую посуду и не накрывать её полотенцем в шкафу.","No guardar vajilla mojada ni taparla con un trapo dentro del armario.","Don't put away wet dishes or cover them with a towel inside the cupboard."],
-   ["Не ставить стаканы вплотную — скалываются края.","No poner los vasos pegados: se desportillan los bordes.","Don't pack glasses tight — the rims chip."]
+   ["Не ставить мокрую посуду и не накрывать её полотенцем в шкафу.",
+    "No guardar vajilla mojada ni taparla con un trapo dentro del armario.",
+    "Don't put away wet dishes or cover them with a towel inside the cupboard."],
+   ["Не ставить стаканы вплотную — скалываются края.",
+    "No poner los vasos pegados: se desportillan los bordes.",
+    "Don't pack glasses tight — the rims chip."]
   ]
  },
  rim:{
@@ -718,6 +746,20 @@ var GUIDES = {
    ["Не мыть окна на прямом солнце — остаются полосы. Лучше утром или в тени.","No limpiar con el sol de cara: quedan marcas. Mejor por la mañana o en sombra.","Don't clean windows in direct sun — it streaks. Morning or shade is better."]
   ]
  },
+ trash:{
+  t:["Мусор","La basura","The rubbish"],
+  s:[
+   ["Вынести мусор и вставить новый пакет — обычно это всё.",
+    "Sacar la basura y poner una bolsa nueva: normalmente eso es todo.",
+    "Take the rubbish out and put in a fresh bag — normally that's all."],
+   ["Ведро мыть не нужно. Только если пакет порвался или из ведра пахнет — случается это очень редко.",
+    "No hace falta lavar el cubo. Solo si la bolsa se ha roto o el cubo huele, y eso pasa muy pocas veces.",
+    "No need to wash the bin. Only if the bag has torn or the bin smells — which happens very rarely."],
+   ["Если всё-таки мыли — вытереть насухо, прежде чем вставлять новый пакет.",
+    "Si lo has lavado, secarlo bien antes de poner la bolsa nueva.",
+    "If you did wash it, dry it properly before putting the new bag in."]
+  ]
+ },
  tidy:{
   t:["Куда что убирать","Dónde va cada cosa","Where things go"],
   note:["Раздел нужно дописать под квартиру: скажите, куда что складывать, и я внесу.","Falta completar esta sección para esta casa.","This section still needs the flat's own rules."],
@@ -750,43 +792,7 @@ var GUIDES = {
   ]
  }
 };
-var GUIDE_ORDER = ["dishwasher","shelves","products","rim","mold","antical","underbed","windows","bed","ironing","tidy"];
-
-/* ---------------- diagrams ---------------- */
-function badge(x,y,n){
-  return '<circle cx="'+x+'" cy="'+y+'" r="10.5" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.2"/>'+
-         '<text x="'+x+'" y="'+(y+3.8)+'" text-anchor="middle" font-family="monospace" font-size="11" fill="var(--ink)">'+n+'</text>';
-}
-function svgShelf(){
-  var s = '<svg viewBox="0 0 360 206" role="img" aria-hidden="true">';
-  s += '<rect x="24" y="14" width="312" height="176" rx="6" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.8"/>';
-  s += '<line x1="24" y1="104" x2="336" y2="104" stroke="var(--line-strong)" stroke-width="3"/>';
-  var i, x;
-  /* cups upside down on top shelf */
-  for(i=0;i<3;i++){
-    x = 42+i*36;
-    s += '<rect x="'+x+'" y="78" width="26" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>';
-    s += '<path d="M'+(x+26)+' 84 q9 6 0 12" fill="none" stroke="var(--accent)" stroke-width="1.6"/>';
-  }
-  /* glasses */
-  for(i=0;i<3;i++){ x = 158+i*20; s += '<rect x="'+x+'" y="68" width="15" height="34" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>'; }
-  /* rarely used, back right */
-  s += '<rect x="258" y="86" width="64" height="7" rx="3" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.2"/>';
-  s += '<rect x="264" y="76" width="52" height="7" rx="3" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.2"/>';
-  /* plate stack bottom shelf */
-  var w = [92,84,76,66,56];
-  for(i=0;i<w.length;i++){
-    s += '<rect x="'+(120-w[i]/2)+'" y="'+(174-i*9)+'" width="'+w[i]+'" height="7" rx="3.5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>';
-  }
-  /* bowls */
-  var b = [58,48,38];
-  for(i=0;i<b.length;i++){
-    s += '<path d="M'+(252-b[i]/2)+' '+(174-i*13)+' q'+(b[i]/2)+' 15 '+b[i]+' 0 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>';
-  }
-  s += badge(74,46,1) + badge(290,46,2) + badge(120,124,3) + badge(252,124,4);
-  return s + '</svg>';
-}
-var DIAGRAMS = {shelf:svgShelf};
+var GUIDE_ORDER = ["dishwasher","shelves","products","rim","mold","antical","underbed","windows","bed","ironing","tidy","trash"];
 
 /* ---------------- state ---------------- */
 var KEY = "casalimpia.v2";
@@ -839,7 +845,7 @@ function applyPreset(p){
 
 /* ---------------- plan code ---------------- */
 function encodeCode(){
-  var bits = ALL.map(function(t){ return state.sel[t.id] ? "1" : "0"; }).join("");
+  var bits = BITS.map(function(id){ return state.sel[id] ? "1" : "0"; }).join("");
   var body;
   try{ body = BigInt("0b"+bits).toString(36).toUpperCase(); }
   catch(e){ body = "0"; }
@@ -862,10 +868,10 @@ function decodeCode(raw){
     }
   }catch(e){ return null; }
   var b = n.toString(2);
-  while(b.length < ALL.length) b = "0"+b;
-  if(b.length > ALL.length) return null;
+  while(b.length < BITS.length) b = "0"+b;
+  if(b.length > BITS.length) return null;
   var sel = {};
-  for(var k=0;k<ALL.length;k++){ if(b[k]==="1") sel[ALL[k].id]=1; }
+  for(var k=0;k<BITS.length;k++){ if(b[k]==="1") sel[BITS[k]]=1; }
   var yr = new Date().getFullYear();
   var tm = m[2] ? (m[2].slice(0,2)+":"+m[2].slice(2,4)) : "";
   return {sel:sel, date:yr+"-"+m[1].slice(0,2)+"-"+m[1].slice(2,4), time:tm};
@@ -912,14 +918,6 @@ function guideBody(key, li){
     h += '<div class="ghands"><h4>'+UI.handsLbl[i]+'</h4><ul>';
     g.hands.forEach(function(x){ h += '<li>'+x[i]+'</li>'; });
     h += '</ul></div>';
-  }
-  if(g.d && DIAGRAMS[g.d]){
-    h += '<div class="diagram">'+DIAGRAMS[g.d]()+'</div>';
-    if(g.l){
-      h += '<ul class="legend">';
-      g.l.forEach(function(item,n){ h += '<li><b>'+(n+1)+'</b><span>'+item[i]+'</span></li>'; });
-      h += '</ul>';
-    }
   }
   h += '<ol class="gsteps">';
   g.s.forEach(function(st){ h += '<li><span>'+st[i]+'</span></li>'; });
