@@ -247,6 +247,7 @@ footer{max-width:780px;margin:30px auto 0;padding:18px 16px 0;color:var(--faint)
 
     <div class="ctrlrow noprint" id="ownerCtrls">
       <div class="field"><span class="lbl" id="dateLbl"></span><input type="date" id="dateIn"></div>
+      <div class="field"><span class="lbl" id="timeLbl"></span><input type="time" id="timeIn"></div>
       <div class="field">
         <span class="lbl" id="presetLbl"></span>
         <div class="btnrow">
@@ -346,6 +347,7 @@ var UI = {
   cleanerLeadText:["Отмечайте сделанное. Флажок справа — если что-то не получилось или закончилось средство. «Как?» открывает инструкцию.","Marca lo que ya está hecho. La banderita es para avisar de un problema o de un producto que se ha acabado. «¿Cómo?» abre la instrucción.","Tick off what is done. The flag reports a problem or a product that ran out. \"How?\" opens the guide."],
 
   dateLbl:["Дата уборки","Fecha de la limpieza","Cleaning date"],
+  timeLbl:["Во сколько","A qué hora","What time"],
   presetLbl:["Набор","Conjunto","Preset"],
   prEach:["Обычная","Básica","Basic"],
   prWeek:["Полная","Completa","Full"],
@@ -719,7 +721,7 @@ var DIAGRAMS = {shelf:svgShelf};
 var KEY = "casalimpia.v2";
 var HOME = "https://lisitsadalalama.github.io/casa-limpia/";
 var state = {
-  mode:"owner", tab:"plan", date:todayISO(), note:"", cnote:"",
+  mode:"owner", tab:"plan", date:todayISO(), time:"", note:"", cnote:"",
   sel:{}, done:{}, flag:{}, applink:HOME, pg:false, msgLang:null, lastCode:"",
   locked:false, langChosen:false
 };
@@ -731,7 +733,7 @@ function todayISO(){
 function save(){
   try{
     localStorage.setItem(KEY, JSON.stringify({
-      lang:LANGS[L], mode:state.mode, date:state.date, note:state.note, cnote:state.cnote,
+      lang:LANGS[L], mode:state.mode, date:state.date, time:state.time, note:state.note, cnote:state.cnote,
       sel:state.sel, done:state.done, flag:state.flag, applink:state.applink, pg:state.pg,
       locked:state.locked, langChosen:state.langChosen
     }));
@@ -746,6 +748,7 @@ function load(){
     var li = LANGS.indexOf(o.lang); if(li>=0) L = li;
     if(o.mode) state.mode = o.mode;
     if(o.date) state.date = o.date;
+    state.time = o.time || "";
     state.note = o.note || ""; state.cnote = o.cnote || "";
     state.sel = o.sel || {}; state.done = o.done || {}; state.flag = o.flag || {};
     if(o.applink) state.applink = o.applink;
@@ -770,15 +773,17 @@ function encodeCode(){
   try{ body = BigInt("0b"+bits).toString(36).toUpperCase(); }
   catch(e){ body = "0"; }
   var d = state.date.split("-");
-  return "CL-"+(d[1]||"00")+(d[2]||"00")+"-"+body;
+  var head = "CL-"+(d[1]||"00")+(d[2]||"00");
+  if(state.time) head += "-"+state.time.replace(":","");
+  return head+"-"+body;
 }
 function decodeCode(raw){
-  var m = String(raw).toUpperCase().replace(/\s/g,"").match(/^CL-(\d{4})-([0-9A-Z]+)$/);
+  var m = String(raw).toUpperCase().replace(/\s/g,"").match(/^CL-(\d{4})(?:-(\d{4}))?-([0-9A-Z]+)$/);
   if(!m) return null;
   var n;
   try{
     n = 0n;
-    var chars = m[2];
+    var chars = m[3];
     for(var i=0;i<chars.length;i++){
       var v = parseInt(chars[i],36);
       if(isNaN(v)) return null;
@@ -791,7 +796,8 @@ function decodeCode(raw){
   var sel = {};
   for(var k=0;k<ALL.length;k++){ if(b[k]==="1") sel[ALL[k].id]=1; }
   var yr = new Date().getFullYear();
-  return {sel:sel, date:yr+"-"+m[1].slice(0,2)+"-"+m[1].slice(2,4)};
+  var tm = m[2] ? (m[2].slice(0,2)+":"+m[2].slice(2,4)) : "";
+  return {sel:sel, date:yr+"-"+m[1].slice(0,2)+"-"+m[1].slice(2,4), time:tm};
 }
 
 /* ---------------- formatting ---------------- */
@@ -949,9 +955,10 @@ function renderChrome(){
   document.getElementById("modeSeg").hidden = state.locked;
   var dc = document.getElementById("dateChip");
   dc.hidden = owner;
-  dc.textContent = fmtDate(state.date);
+  dc.textContent = fmtDate(state.date) + (state.time ? " · " + state.time : "");
 
   document.getElementById("dateLbl").textContent = tr(UI.dateLbl);
+  document.getElementById("timeLbl").textContent = tr(UI.timeLbl);
   document.getElementById("presetLbl").textContent = tr(UI.presetLbl);
   var pr = document.querySelectorAll("[data-preset]");
   pr[0].textContent = tr(UI.prEach); pr[1].textContent = tr(UI.prWeek);
@@ -983,12 +990,13 @@ function renderChrome(){
   document.getElementById("footNote").textContent = tr(UI.footNote);
 
   document.getElementById("dateIn").value = state.date;
+  document.getElementById("timeIn").value = state.time;
   document.getElementById("noteIn").value = state.note;
   document.getElementById("cnoteIn").value = state.cnote;
   document.getElementById("linkIn").value = state.applink;
   document.getElementById("pgCheck").checked = state.pg;
 
-  document.getElementById("pTitle").textContent = tr(UI.printTitle)+" — "+fmtDate(state.date);
+  document.getElementById("pTitle").textContent = tr(UI.printTitle)+" — "+fmtDate(state.date)+(state.time ? ", "+state.time : "");
   var sel = selIds(), mins = 0; sel.forEach(function(t){ mins += t.min; });
   document.getElementById("pMeta").textContent = fill(tr(UI.msgIntro),{n:sel.length,t:fmtMin(mins)});
   var pn = document.getElementById("pNote");
@@ -1007,7 +1015,7 @@ function renderAll(){
 function buildMessage(li){
   var lines = [], sel = selIds(), mins = 0;
   sel.forEach(function(t){ mins += t.min; });
-  lines.push("CASA LIMPIA — "+fmtDate(state.date, li));
+  lines.push("CASA LIMPIA — "+fmtDate(state.date, li)+(state.time ? ", "+state.time : ""));
   lines.push(fill(UI.msgIntro[li],{n:sel.length,t:fmtMinL(mins,li)}));
   lines.push("");
   ZONES.forEach(function(z){
@@ -1033,7 +1041,7 @@ function buildReport(li){
   var done = sel.filter(function(t){ return state.done[t.id]; });
   var notDone = sel.filter(function(t){ return !state.done[t.id]; });
   var flagged = sel.filter(function(t){ return state.flag[t.id]; });
-  lines.push("CASA LIMPIA — "+fmtDate(state.date, li)+" — "+UI.repHead[li]);
+  lines.push("CASA LIMPIA — "+fmtDate(state.date, li)+(state.time ? ", "+state.time : "")+" — "+UI.repHead[li]);
   lines.push(fill(UI.repDone[li],{d:done.length,n:sel.length}));
   if(notDone.length===0) lines.push(UI.repAllDone[li]);
   lines.push("");
@@ -1130,6 +1138,12 @@ document.getElementById("ownerCtrls").addEventListener("click", function(e){
 document.getElementById("dateIn").addEventListener("change", function(e){
   state.date = e.target.value || todayISO();
   save(); renderChrome();
+  if(!document.getElementById("shareSheet").hidden) refreshShare();
+});
+document.getElementById("timeIn").addEventListener("change", function(e){
+  state.time = e.target.value || "";
+  save(); renderChrome();
+  if(!document.getElementById("shareSheet").hidden) refreshShare();
 });
 document.getElementById("noteIn").addEventListener("input", function(e){
   state.note = e.target.value; save();
@@ -1233,6 +1247,7 @@ function updateZoneCount(secEl){
         var before = encodeCode();
         state.sel = got.sel;
         state.date = got.date;
+        state.time = got.time || "";
         state.mode = "cleaner";
         state.locked = true;
         /* a different plan than the one on this device: start its ticks clean */
