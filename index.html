@@ -1240,7 +1240,7 @@ function updateZoneCount(secEl){
      ...?owner=1 unlocks it again, for testing the link yourself. */
   try{
     var addr = (location.search || "") + (location.hash || "");
-    var q = addr.match(/(CL-\d{4}-[0-9A-Za-z]+)/);
+    var q = addr.match(/(CL-\d{4}(?:-\d{4})?-[0-9A-Za-z]+)/);
     if(q){
       var got = decodeCode(q[1]);
       if(got){
